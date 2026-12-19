@@ -606,131 +606,133 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
       {/* Add / Edit Member Overlay Form */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-black/85 flex items-center justify-center p-4 animate-fadeIn" dir={isRtl ? 'rtl' : 'ltr'}>
-          <div className="bg-dark-charcoal border border-muted-teal/30 max-w-md w-full rounded-2xl p-5 shadow-2xl relative">
-            <h3 className="text-sm font-black text-white uppercase tracking-wider mb-2.5 border-b border-muted-teal/15 pb-2">
+          <div className="bg-dark-charcoal border border-muted-teal/30 max-w-sm w-full rounded-2xl p-4 shadow-2xl relative max-h-[95vh] overflow-y-auto">
+            <h3 className="text-sm font-black text-white uppercase tracking-wider mb-2 border-b border-muted-teal/15 pb-1.5">
               {editingMember ? t.editMemberTitle : t.addMemberTitle}
             </h3>
             
-            <form onSubmit={handleSubmit} className="space-y-3">
+            <form onSubmit={handleSubmit} className="space-y-2.5">
               
-              {/* Full Name field */}
-              <div>
-                <label className="block text-[11px] text-muted-teal uppercase font-mono mb-1 font-bold">{t.fullName}</label>
-                <input
-                  id="fld-[fullName]"
-                  type="text"
-                  required
-                  placeholder="Youssef Mansour"
-                  value={formData.fullName}
-                  onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                  className="w-full bg-black/40 border border-muted-teal/25 rounded-xl px-3 py-1.5 text-white text-xs focus:outline-none focus:border-primary"
-                />
-              </div>
+              {/* Row 1: Full Name and Phone side-by-side */}
+              <div className="grid grid-cols-2 gap-2">
+                {/* Full Name field */}
+                <div>
+                  <label className="block text-[10px] text-muted-teal uppercase font-mono mb-0.5 font-bold">{t.fullName}</label>
+                  <input
+                    id="fld-[fullName]"
+                    type="text"
+                    required
+                    placeholder="Youssef Mansour"
+                    value={formData.fullName}
+                    onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                    className="w-full bg-black/40 border border-muted-teal/25 rounded-lg px-2.5 py-1 text-white text-xs focus:outline-none focus:border-primary"
+                  />
+                </div>
 
-              {/* Phone Field */}
-              <div>
-                <label className="block text-[11px] text-muted-teal uppercase font-mono mb-1 font-bold">{t.phone}</label>
-                <input
-                  id="fld-[phone]"
-                  type="tel"
-                  required
-                  placeholder="+96650XXXXXXX"
-                  value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="w-full bg-black/40 border border-muted-teal/25 rounded-xl px-3 py-1.5 text-white text-xs focus:outline-none focus:border-primary font-mono"
-                />
-              </div>
-
-              {/* Gender selection buttons */}
-              <div>
-                <label className="block text-[11px] text-muted-teal uppercase font-mono mb-1.5 font-bold">{t.gender}</label>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    id="btn-gender-select-male"
-                    type="button"
-                    disabled={isFemaleSectionOnly}
-                    onClick={() => setFormData({ ...formData, gender: 'male' })}
-                    className={`flex items-center justify-center gap-1.5 py-1.5 px-3 border rounded-xl cursor-pointer transition-all duration-150 text-xs ${
-                      formData.gender === 'male' 
-                        ? 'border-blue-400 text-white bg-blue-500/10 shadow-md border-2 font-black' 
-                        : 'border-muted-teal/15 text-light-gray bg-black/25 hover:border-muted-teal/35'
-                    } ${isFemaleSectionOnly ? 'opacity-35 cursor-not-allowed' : ''}`}
-                  >
-                    <span className={`w-2 h-2 rounded-full ${formData.gender === 'male' ? 'bg-blue-400' : 'bg-transparent border border-muted-teal'}`}></span>
-                    <span>{t.male}</span>
-                  </button>
-                  <button
-                    id="btn-gender-select-female"
-                    type="button"
-                    disabled={isMaleSectionOnly}
-                    onClick={() => setFormData({ ...formData, gender: 'female' })}
-                    className={`flex items-center justify-center gap-1.5 py-1.5 px-3 border rounded-xl cursor-pointer transition-all duration-150 text-xs ${
-                      formData.gender === 'female' 
-                        ? 'border-pink-400 text-white bg-pink-500/10 shadow-md border-2 font-black' 
-                        : 'border-muted-teal/15 text-light-gray bg-black/25 hover:border-muted-teal/35'
-                    } ${isMaleSectionOnly ? 'opacity-35 cursor-not-allowed' : ''}`}
-                  >
-                    <span className={`w-2 h-2 rounded-full ${formData.gender === 'female' ? 'bg-pink-400' : 'bg-transparent border border-muted-teal'}`}></span>
-                    <span>{t.female}</span>
-                  </button>
+                {/* Phone Field */}
+                <div>
+                  <label className="block text-[10px] text-muted-teal uppercase font-mono mb-0.5 font-bold">{t.phone}</label>
+                  <input
+                    id="fld-[phone]"
+                    type="tel"
+                    required
+                    placeholder="+96650XXXXXXX"
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    className="w-full bg-black/40 border border-muted-teal/25 rounded-lg px-2.5 py-1 text-white text-xs focus:outline-none focus:border-primary font-mono"
+                  />
                 </div>
               </div>
 
-              {/* Subscription Category: Regular vs Cardio */}
-              <div>
-                <label className="block text-[11px] text-muted-teal uppercase font-mono mb-1.5 font-bold">
-                  {isRtl ? 'نوع الاشتراك الرياضي' : 'Subscription Category'}
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    id="btn-category-select-regular"
-                    type="button"
-                    onClick={() => {
-                      const p = getSubPrice(formData.subscriptionType, 'regular');
-                      setFormData({ 
-                        ...formData, 
-                        subscriptionCategory: 'regular',
-                        subscriptionPrice: p,
-                        paidAmount: p
-                      });
-                    }}
-                    className={`flex items-center justify-center gap-1.5 py-1.5 px-2 border rounded-xl cursor-pointer transition-all duration-150 text-xs ${
-                      formData.subscriptionCategory === 'regular' 
-                        ? 'border-emerald-500 text-white bg-emerald-500/10 shadow-md border-2 font-black' 
-                        : 'border-[#3E4E5B]/40 text-light-gray bg-black/25 hover:border-muted-teal/35'
-                    }`}
-                  >
-                    <span className={`w-1.5 h-1.5 rounded-full ${formData.subscriptionCategory === 'regular' ? 'bg-emerald-400' : 'bg-transparent border border-[#3E4E5B]'}`}></span>
-                    <span>{isRtl ? 'عادي (جيم)' : 'Regular Gym'}</span>
-                  </button>
-                  <button
-                    id="btn-category-select-cardio"
-                    type="button"
-                    onClick={() => {
-                      const p = getSubPrice(formData.subscriptionType, 'cardio');
-                      setFormData({ 
-                        ...formData, 
-                        subscriptionCategory: 'cardio',
-                        subscriptionPrice: p,
-                        paidAmount: p
-                      });
-                    }}
-                    className={`flex items-center justify-center gap-1.5 py-1.5 px-2 border rounded-xl cursor-pointer transition-all duration-155 text-xs ${
-                      formData.subscriptionCategory === 'cardio' 
-                        ? 'border-amber-400 text-white bg-amber-500/10 shadow-md border-2 font-black' 
-                        : 'border-[#3E4E5B]/40 text-light-gray bg-black/25 hover:border-muted-teal/35'
-                    }`}
-                  >
-                    <span className={`w-1.5 h-1.5 rounded-full ${formData.subscriptionCategory === 'cardio' ? 'bg-amber-400' : 'bg-transparent border border-[#3E4E5B]'}`}></span>
-                    <span>{isRtl ? 'كارديو' : 'Cardio'}</span>
-                  </button>
+              {/* Row 2: Gender Selection & Subscription Category side-by-side */}
+              <div className="grid grid-cols-2 gap-2">
+                {/* Gender selection */}
+                <div>
+                  <label className="block text-[10px] text-muted-teal uppercase font-mono mb-1 font-bold">{t.gender}</label>
+                  <div className="grid grid-cols-2 gap-1">
+                    <button
+                      id="btn-gender-select-male"
+                      type="button"
+                      disabled={isFemaleSectionOnly}
+                      onClick={() => setFormData({ ...formData, gender: 'male' })}
+                      className={`flex items-center justify-center gap-1.5 py-1 px-1 border rounded-lg cursor-pointer transition-all duration-150 text-[11px] ${
+                        formData.gender === 'male' 
+                          ? 'border-blue-400 text-white bg-blue-500/10 font-black' 
+                          : 'border-muted-teal/15 text-light-gray bg-black/25'
+                      } ${isFemaleSectionOnly ? 'opacity-35 cursor-not-allowed' : ''}`}
+                    >
+                      <span>{t.male}</span>
+                    </button>
+                    <button
+                      id="btn-gender-select-female"
+                      type="button"
+                      disabled={isMaleSectionOnly}
+                      onClick={() => setFormData({ ...formData, gender: 'female' })}
+                      className={`flex items-center justify-center gap-1.5 py-1 px-1 border rounded-lg cursor-pointer transition-all duration-150 text-[11px] ${
+                        formData.gender === 'female' 
+                          ? 'border-pink-400 text-white bg-pink-500/10 font-black' 
+                          : 'border-muted-teal/15 text-light-gray bg-black/25'
+                      } ${isMaleSectionOnly ? 'opacity-35 cursor-not-allowed' : ''}`}
+                    >
+                      <span>{t.female}</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Subscription Category: Regular vs Cardio */}
+                <div>
+                  <label className="block text-[10px] text-muted-teal uppercase font-mono mb-1 font-bold">
+                    {isRtl ? 'نوع الاشتراك' : 'Category'}
+                  </label>
+                  <div className="grid grid-cols-2 gap-1">
+                    <button
+                      id="btn-category-select-regular"
+                      type="button"
+                      onClick={() => {
+                        const p = getSubPrice(formData.subscriptionType, 'regular');
+                        setFormData({ 
+                          ...formData, 
+                          subscriptionCategory: 'regular',
+                          subscriptionPrice: p,
+                          paidAmount: p
+                        });
+                      }}
+                      className={`flex items-center justify-center gap-1 py-1 px-1 border rounded-lg cursor-pointer transition-all duration-150 text-[11px] ${
+                        formData.subscriptionCategory === 'regular' 
+                          ? 'border-emerald-500 text-white bg-emerald-500/10 font-black' 
+                          : 'border-[#3E4E5B]/40 text-light-gray bg-black/25 hover:border-muted-teal/35'
+                      }`}
+                    >
+                      <span>{isRtl ? 'جيم' : 'Gym'}</span>
+                    </button>
+                    <button
+                      id="btn-category-select-cardio"
+                      type="button"
+                      onClick={() => {
+                        const p = getSubPrice(formData.subscriptionType, 'cardio');
+                        setFormData({ 
+                          ...formData, 
+                          subscriptionCategory: 'cardio',
+                          subscriptionPrice: p,
+                          paidAmount: p
+                        });
+                      }}
+                      className={`flex items-center justify-center gap-1 py-1 px-1 border rounded-lg cursor-pointer transition-all duration-155 text-[11px] ${
+                        formData.subscriptionCategory === 'cardio' 
+                          ? 'border-amber-400 text-white bg-amber-500/10 font-black' 
+                          : 'border-[#3E4E5B]/40 text-light-gray bg-black/25 hover:border-muted-teal/35'
+                      }`}
+                    >
+                      <span>{isRtl ? 'كارديو' : 'Cardio'}</span>
+                    </button>
+                  </div>
                 </div>
               </div>
 
-              {/* Subscription Tiers Select in a single row */}
+              {/* Row 3: Subscription Tiers Select in a single row */}
               <div>
-                <label className="block text-[11px] text-muted-teal uppercase font-mono mb-1.5 font-bold">{t.subType}</label>
-                <div className="grid grid-cols-4 gap-1.5">
+                <label className="block text-[10px] text-muted-teal uppercase font-mono mb-0.5 font-bold">{t.subType}</label>
+                <div className="grid grid-cols-4 gap-1">
                   {(['monthly', '3-months', '6-months', '1-year'] as SubscriptionType[]).map((st) => (
                     <button
                       id={`tier-select-${st}`}
@@ -745,7 +747,7 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
                           paidAmount: p
                         });
                       }}
-                      className={`py-1.5 px-1.5 text-[10px] sm:text-[11px] font-bold border rounded-xl transition-all cursor-pointer text-center ${
+                      className={`py-1 px-1.5 text-[10px] font-bold border rounded-lg transition-all cursor-pointer text-center ${
                         formData.subscriptionType === st 
                           ? 'border-primary bg-primary/10 text-primary font-bold' 
                           : 'border-muted-teal/15 bg-black/20 text-light-gray hover:border-muted-teal/35'
@@ -759,34 +761,35 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
                 </div>
               </div>
 
-              {/* Subscription Price Input */}
-              <div>
-                <label className="block text-[11px] text-muted-teal uppercase font-mono mb-1 font-bold">
-                  {t.subscriptionPriceLabel}
-                </label>
-                <input
-                  id="fld-[subscriptionPrice]"
-                  type="number"
-                  min="0"
-                  required
-                  translate="no"
-                  dir="ltr"
-                  disabled={!isAdmin}
-                  value={formData.subscriptionPrice}
-                  onChange={(e) => {
-                    const val = e.target.value === '' ? '' : Number(e.target.value);
-                    setFormData({ ...formData, subscriptionPrice: val, paidAmount: val });
-                  }}
-                  onFocus={(e) => e.target.select()}
-                  className={`w-full bg-black/40 border border-muted-teal/25 rounded-xl px-3 py-1.5 text-white text-xs focus:outline-none focus:border-primary font-mono text-center notranslate dir-ltr ${!isAdmin ? 'opacity-50 cursor-not-allowed bg-black/60' : ''}`}
-                />
-              </div>
-
-              {/* Paid Amount and Remaining Debt */}
-              <div className="grid grid-cols-2 gap-3">
+              {/* Row 4: Financial metrics (Price, Paid amount, and Remaining debt side-by-side) */}
+              <div className="grid grid-cols-3 gap-2">
+                {/* Subscription Price Input */}
                 <div>
-                  <label className="block text-[11px] text-muted-teal uppercase font-mono mb-1 font-bold">
-                    {isRtl ? 'المبلغ المدفوع' : 'Paid Amount'}
+                  <label className="block text-[10px] text-muted-teal uppercase font-mono mb-0.5 font-bold">
+                    {t.subscriptionPriceLabel}
+                  </label>
+                  <input
+                    id="fld-[subscriptionPrice]"
+                    type="number"
+                    min="0"
+                    required
+                    translate="no"
+                    dir="ltr"
+                    disabled={!isAdmin}
+                    value={formData.subscriptionPrice}
+                    onChange={(e) => {
+                      const val = e.target.value === '' ? '' : Number(e.target.value);
+                      setFormData({ ...formData, subscriptionPrice: val, paidAmount: val });
+                    }}
+                    onFocus={(e) => e.target.select()}
+                    className={`w-full bg-black/40 border border-muted-teal/25 rounded-lg px-2 py-1 text-white text-xs focus:outline-none focus:border-primary font-mono text-center notranslate dir-ltr ${!isAdmin ? 'opacity-50 cursor-not-allowed bg-black/60' : ''}`}
+                  />
+                </div>
+
+                {/* Paid Amount */}
+                <div>
+                  <label className="block text-[10px] text-muted-teal uppercase font-mono mb-0.5 font-bold">
+                    {isRtl ? 'المدفوع' : 'Paid'}
                   </label>
                   <input
                     id="fld-[paidAmount]"
@@ -801,26 +804,28 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
                       setFormData({ ...formData, paidAmount: val });
                     }}
                     onFocus={(e) => e.target.select()}
-                    className="w-full bg-black/40 border border-muted-teal/25 rounded-xl px-3 py-1.5 text-white text-xs focus:outline-none focus:border-primary font-mono text-center notranslate dir-ltr"
+                    className="w-full bg-black/40 border border-muted-teal/25 rounded-lg px-2 py-1 text-white text-xs focus:outline-none focus:border-primary font-mono text-center notranslate dir-ltr"
                     placeholder={String(formData.subscriptionPrice)}
                   />
                 </div>
+
+                {/* Remaining Debt */}
                 <div>
-                  <label className="block text-[11px] text-[#FF4D4D] uppercase font-mono mb-1 font-bold">
-                    {isRtl ? 'المبلغ المتبقي (المديونية)' : 'Remaining Debt'}
+                  <label className="block text-[10px] text-[#FF4D4D] uppercase font-mono mb-0.5 font-bold">
+                    {isRtl ? 'المتبقي' : 'Debt'}
                   </label>
-                  <div className="w-full bg-red-950/20 border border-red-500/20 rounded-xl px-3 py-1.5 text-red-400 text-xs font-mono text-center font-bold flex items-center justify-center min-h-[32px]">
-                    {Math.max(0, Number(formData.subscriptionPrice || 0) - Number(formData.paidAmount || 0))} {isRtl ? 'ج.م' : 'EGP'}
+                  <div className="w-full bg-red-950/20 border border-red-500/20 rounded-lg px-2 py-1.5 text-red-400 text-xs font-mono text-center font-bold flex items-center justify-center min-h-[26px]">
+                    {Math.max(0, Number(formData.subscriptionPrice || 0) - Number(formData.paidAmount || 0))}
                   </div>
                 </div>
               </div>
 
-              {/* Start Date & End Date side-by-side in Fixed English inputs */}
-              <div className="grid grid-cols-2 gap-3" dir={isRtl ? 'rtl' : 'ltr'}>
+              {/* Row 5: Start Date & End Date side-by-side */}
+              <div className="grid grid-cols-2 gap-2" dir={isRtl ? 'rtl' : 'ltr'}>
                 {/* Start Date */}
                 <div className="text-start">
-                  <label className="block text-[11px] text-muted-teal uppercase font-mono mb-1 font-bold text-start">
-                    {isRtl ? 'تاريخ البدء (Start Date)' : 'Start Date'}
+                  <label className="block text-[10px] text-muted-teal uppercase font-mono mb-0.5 font-bold text-start">
+                    {isRtl ? 'تاريخ البدء' : 'Start Date'}
                   </label>
                   <input
                     id="fld-[startDate]"
@@ -830,14 +835,14 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
                     required
                     value={formData.startDate}
                     onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                    className="w-full bg-black/40 border border-muted-teal/25 rounded-xl px-2.5 py-1.5 text-white text-xs focus:outline-none focus:border-primary font-mono text-center font-bold notranslate"
+                    className="w-full bg-black/40 border border-muted-teal/25 rounded-lg px-2 py-1 text-white text-xs focus:outline-none focus:border-primary font-mono text-center font-bold notranslate"
                   />
                 </div>
 
                 {/* End Date */}
                 <div className="text-start">
-                  <label className="block text-[11px] text-muted-teal uppercase font-mono mb-1 font-bold text-start">
-                    {isRtl ? 'تاريخ الانتهاء (End Date)' : 'End Date'}
+                  <label className="block text-[10px] text-muted-teal uppercase font-mono mb-0.5 font-bold text-start">
+                    {isRtl ? 'تاريخ الانتهاء' : 'End Date'}
                   </label>
                   <input
                     id="fld-[endDate]"
@@ -845,28 +850,28 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
                     readOnly
                     translate="no"
                     value={currentCalculatedEndDate}
-                    className="w-full bg-black/60 border border-muted-teal/25 rounded-xl px-2.5 py-1.5 text-slate-300 text-xs focus:outline-none focus:border-primary font-mono text-center font-bold cursor-not-allowed notranslate"
+                    className="w-full bg-black/60 border border-muted-teal/25 rounded-lg px-2 py-1 text-slate-300 text-xs focus:outline-none focus:border-primary font-mono text-center font-bold cursor-not-allowed notranslate"
                   />
                 </div>
               </div>
 
               {/* Form buttons actions */}
-              <div className="flex justify-end gap-3.5 pt-3 border-t border-muted-teal/15 mt-3">
+              <div className="flex justify-end gap-2 pt-2 border-t border-muted-teal/15 mt-2">
                 <button
                   id="btn-cancel-form"
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4.5 py-1.5 bg-slate-gray text-white font-bold text-xs uppercase tracking-wider rounded-xl hover:bg-slate-gray/80 transition-all cursor-pointer"
+                  className="px-3.5 py-1 bg-slate-gray text-white font-bold text-xs uppercase tracking-wider rounded-lg hover:bg-slate-gray/80 transition-all cursor-pointer"
                 >
-                  <X className="w-4 h-4 inline-block mr-1 align-text-bottom" />
+                  <X className="w-3.5 h-3.5 inline-block mr-1 align-text-bottom" />
                   {isRtl ? 'إلغاء' : 'Cancel'}
                 </button>
                 <button
                   id="btn-save-member-form"
                   type="submit"
-                  className="px-5 py-1.5 bg-primary text-black font-extrabold text-xs uppercase tracking-widest rounded-xl hover:opacity-95 transition-all cursor-pointer"
+                  className="px-4 py-1 bg-primary text-black font-extrabold text-xs uppercase tracking-widest rounded-lg hover:opacity-95 transition-all cursor-pointer"
                 >
-                  <Check className="w-4 h-4 inline-block mr-1 align-text-bottom stroke-[3]" />
+                  <Check className="w-3.5 h-3.5 inline-block mr-1 align-text-bottom stroke-[3]" />
                   {t.saveChange}
                 </button>
               </div>

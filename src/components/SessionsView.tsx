@@ -472,102 +472,124 @@ export default function SessionsView({ role, lang, sessions, onRefresh }: Sessio
       {/* Add / Edit Modal */}
       {showAddModal && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-[#2D3740] rounded-2xl border border-primary/20 max-w-sm w-full p-5 shadow-2xl relative">
+          <div className="bg-[#2D3740] rounded-2xl border border-primary/20 max-w-sm w-full p-4 shadow-2xl relative max-h-[95vh] overflow-y-auto">
             <button
                onClick={() => setShowAddModal(false)}
-               className="absolute top-4 right-4 text-muted-teal hover:text-white"
+               className="absolute top-4.5 right-4 text-muted-teal hover:text-white"
             >
-              <X className="w-5 h-5" />
+               <X className="w-5 h-5" />
             </button>
 
-            <h3 className="text-lg font-black text-white tracking-wide font-sans mb-3">
+            <h3 className="text-base font-black text-white tracking-wide font-sans mb-2.5">
               {editingSession 
                 ? (isRtl ? 'تعديل بيانات عضو الحصص' : 'Edit Session Tracker') 
                 : (isRtl ? 'تسجيل عضو حصص منفردة جديد' : 'New Drop-In Member')}
             </h3>
 
-            <form onSubmit={handleSubmit} className="space-y-3">
-              {/* Full Name */}
-              <div>
-                <label className="block text-[11px] font-mono uppercase text-muted-teal mb-0.5">
-                  {isRtl ? 'الاسم بالكامل *' : 'Full Name *'}
-                </label>
-                <input
-                  type="text"
-                  required
-                  className="w-full bg-[#1e252b] border border-[#3E4E5B] text-white focus:outline-none focus:border-primary px-3 py-1.5 rounded-lg text-sm font-sans"
-                  placeholder={isRtl ? 'مثال: أحمد فؤاد سلامة' : 'e.g. Mahmoud Ahmed'}
-                  value={formData.fullName}
-                  onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                />
-              </div>
-
-              {/* Phone */}
-              <div>
-                <label className="block text-[11px] font-mono uppercase text-muted-teal mb-0.5">
-                  {isRtl ? 'رقم الهاتف' : 'Phone Number'}
-                </label>
-                <input
-                  type="text"
-                  className="w-full bg-[#1e252b] border border-[#3E4E5B] text-white focus:outline-none focus:border-primary px-3 py-1.5 rounded-lg text-sm font-mono text-left"
-                  placeholder="01xxxxxxxxx"
-                  value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                />
-              </div>
-
-              {/* Type of casual session (Kids / Adults) */}
-              <div>
-                <label className="block text-[11px] font-mono uppercase text-[#C4D600] mb-1 font-bold">
-                  {isRtl ? 'نوع الحصة الرياضية' : 'Session Ticket Type'}
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleSessionTypeChange('adult')}
-                    className={`py-1.5 px-3 rounded-lg text-xs font-bold border transition text-center cursor-pointer ${
-                      formData.sessionType === 'adult'
-                        ? 'bg-primary border-primary text-black font-black'
-                        : 'bg-[#1e252b] border-[#3E4E5B] text-muted-teal hover:text-white font-normal'
-                    }`}
-                  >
-                    {isRtl ? 'حصة للبالغين' : 'Adults Session'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleSessionTypeChange('kids')}
-                    className={`py-1.5 px-3 rounded-lg text-xs font-bold border transition text-center cursor-pointer ${
-                      formData.sessionType === 'kids'
-                        ? 'bg-primary border-primary text-black font-black'
-                        : 'bg-[#1e252b] border-[#3E4E5B] text-muted-teal hover:text-white font-normal'
-                    }`}
-                  >
-                    {isRtl ? 'حصة للأطفال' : 'Kids Session'}
-                  </button>
-                </div>
-              </div>
-
-              {/* Grid block */}
-              <div className="grid grid-cols-2 gap-3">
-                {/* Gender selection */}
+            <form onSubmit={handleSubmit} className="space-y-2.5">
+              {/* Row 1: Full Name and Phone side-by-side */}
+              <div className="grid grid-cols-2 gap-2">
+                {/* Full Name */}
                 <div>
-                  <label className="block text-[11px] font-mono uppercase text-muted-teal mb-0.5">
-                    {isRtl ? 'القسم / الصالة' : 'Gym Section'}
+                  <label className="block text-[10px] font-mono uppercase text-muted-teal mb-0.5 font-bold">
+                    {isRtl ? 'الاسم بالكامل *' : 'Full Name *'}
                   </label>
-                  <select
-                    className="w-full bg-[#1e252b] border border-[#3E4E5B] text-white focus:outline-none focus:border-primary px-3 py-1.5 rounded-lg text-sm font-sans"
-                    value={formData.genderSection}
-                    onChange={(e) => setFormData({ ...formData, genderSection: e.target.value as 'male' | 'female' })}
-                  >
-                    <option value="male">{isRtl ? 'رجال' : 'Men'}</option>
-                    <option value="female">{isRtl ? 'سيدات' : 'Women'}</option>
-                  </select>
+                  <input
+                    type="text"
+                    required
+                    className="w-full bg-[#1e252b] border border-[#3E4E5B] text-white focus:outline-none focus:border-primary px-2.5 py-1 rounded-lg text-xs font-sans"
+                    placeholder={isRtl ? 'مثال: أحمد' : 'e.g. Mahmoud'}
+                    value={formData.fullName}
+                    onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                  />
                 </div>
 
+                {/* Phone */}
+                <div>
+                  <label className="block text-[10px] font-mono uppercase text-muted-teal mb-0.5 font-bold">
+                    {isRtl ? 'رقم الهاتف' : 'Phone Number'}
+                  </label>
+                  <input
+                    type="text"
+                    className="w-full bg-[#1e252b] border border-[#3E4E5B] text-white focus:outline-none focus:border-primary px-2.5 py-1 rounded-lg text-xs font-mono text-left"
+                    placeholder="01xxxxxxxxx"
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              {/* Row 2: Type of Session and Gym Section side-by-side */}
+              <div className="grid grid-cols-2 gap-3">
+                {/* Type of casual session (Kids / Adults) */}
+                <div>
+                  <label className="block text-[10px] font-mono uppercase text-[#C4D600] mb-1.5 font-bold">
+                    {isRtl ? 'نوع الحصة الرياضية' : 'Session Ticket Type'}
+                  </label>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleSessionTypeChange('adult')}
+                      className={`py-1.5 px-2 rounded-lg text-[11px] font-bold border transition text-center cursor-pointer ${
+                        formData.sessionType === 'adult'
+                          ? 'bg-primary border-primary text-black font-black'
+                          : 'bg-[#1e252b] border-[#3E4E5B] text-muted-teal hover:text-white font-normal'
+                      }`}
+                    >
+                      {isRtl ? 'بالغين' : 'Adults'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSessionTypeChange('kids')}
+                      className={`py-1.5 px-2 rounded-lg text-[11px] font-bold border transition text-center cursor-pointer ${
+                        formData.sessionType === 'kids'
+                          ? 'bg-primary border-primary text-black font-black'
+                          : 'bg-[#1e252b] border-[#3E4E5B] text-muted-teal hover:text-white font-normal'
+                      }`}
+                    >
+                      {isRtl ? 'أطفال' : 'Kids'}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Gym Section (Men / Women) */}
+                <div>
+                  <label className="block text-[10px] font-mono uppercase text-muted-teal mb-1.5 font-bold">
+                    {isRtl ? 'القسم / الصالة' : 'Section'}
+                  </label>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setFormData({ ...formData, genderSection: 'male' })}
+                      className={`py-1.5 px-2 rounded-lg text-[11px] font-bold border transition text-center cursor-pointer ${
+                        formData.genderSection === 'male'
+                          ? 'border-blue-400 text-white bg-blue-500/15 font-bold shadow-sm'
+                          : 'bg-[#1e252b] border-[#3E4E5B] text-muted-teal hover:text-white font-normal'
+                      }`}
+                    >
+                      {isRtl ? 'رجال' : 'Men'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setFormData({ ...formData, genderSection: 'female' })}
+                      className={`py-1.5 px-2 rounded-lg text-[11px] font-bold border transition text-center cursor-pointer ${
+                        formData.genderSection === 'female'
+                          ? 'border-pink-400 text-white bg-pink-500/15 font-bold shadow-sm'
+                          : 'bg-[#1e252b] border-[#3E4E5B] text-muted-teal hover:text-white font-normal'
+                      }`}
+                    >
+                      {isRtl ? 'نساء' : 'Women'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 3: Sessions count and Price side-by-side */}
+              <div className="grid grid-cols-2 gap-3">
                 {/* Sessions initial count */}
                 <div>
-                  <label className="block text-[11px] font-mono uppercase text-muted-teal mb-0.5">
-                    {isRtl ? 'عدد الحصص المقيدة' : 'Initial Sessions'}
+                  <label className="block text-[10px] font-mono uppercase text-muted-teal mb-1 font-bold">
+                    {isRtl ? 'عدد الحصص المقيدة' : 'Sessions'}
                   </label>
                   <input
                     type="number"
@@ -575,77 +597,85 @@ export default function SessionsView({ role, lang, sessions, onRefresh }: Sessio
                     required
                     translate="no"
                     dir="ltr"
-                    className="w-full bg-[#1e252b] border border-[#3E4E5B] text-white focus:outline-none focus:border-primary px-3 py-1.5 rounded-lg text-sm font-mono text-center notranslate dir-ltr"
+                    className="w-full bg-[#1e252b] border border-[#3E4E5B] text-white focus:outline-none focus:border-primary px-3 py-1.5 rounded-lg text-xs font-mono text-center notranslate dir-ltr"
                     value={formData.sessionsCount}
                     onChange={(e) => handleSessionsCountChange(e.target.value === '' ? '' : parseInt(e.target.value) || 0)}
                     onFocus={(e) => e.target.select()}
                   />
-                  <div className="flex flex-wrap gap-1 mt-1.5">
-                    {[1, 2, 5, 10].map(count => (
-                      <button
-                        key={count}
-                        type="button"
-                        onClick={() => handleSessionsCountChange(count)}
-                        className={`px-2 py-0.5 text-[10px] font-bold rounded border tracking-wide transition duration-150 ${
-                          formData.sessionsCount === count
-                            ? 'bg-primary border-primary text-black font-black'
-                            : 'bg-black/30 border-[#3E4E5B] text-muted-teal hover:text-white'
-                        }`}
-                      >
-                        {isRtl ? `${count} حصص` : `${count} Sess`}
-                      </button>
-                    ))}
-                  </div>
+                </div>
+
+                {/* Price (Editable only by Admin, Visible to Trainers as Read-Only) */}
+                <div>
+                  <label className="block text-[10px] font-mono uppercase text-muted-teal mb-1 font-bold">
+                    {isRtl ? 'سعر الحصص / الباقة' : 'Price'}
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    disabled={!isAdmin}
+                    required
+                    translate="no"
+                    dir="ltr"
+                    className={`w-full bg-[#1e252b] border border-[#3E4E5B] text-white focus:outline-none focus:border-primary px-3 py-1.5 rounded-lg text-xs font-mono text-center notranslate dir-ltr ${
+                      !isAdmin ? 'opacity-55 cursor-not-allowed bg-black/35 text-slate-400' : ''
+                    }`}
+                    placeholder="0"
+                    value={formData.price}
+                    onChange={(e) => setFormData({ ...formData, price: e.target.value === '' ? '' : Number(e.target.value) || 0 })}
+                    onFocus={(e) => e.target.select()}
+                  />
                 </div>
               </div>
 
-              {/* Notes */}
+              {/* Row 4: Tightly integrated quick session presets */}
+              <div className="flex items-center justify-between bg-black/15 p-1 px-2 rounded-lg border border-[#3E4E5B]/50">
+                <span className="text-[10px] font-mono uppercase text-muted-teal font-bold">
+                  {isRtl ? 'تحديد سريع للحصص:' : 'Quick Sessions:'}
+                </span>
+                <div className="flex gap-1">
+                  {[1, 2, 5, 10].map(count => (
+                    <button
+                      key={count}
+                      type="button"
+                      onClick={() => handleSessionsCountChange(count)}
+                      className={`px-2 py-0.5 text-[10px] font-bold rounded border tracking-wide transition duration-150 ${
+                        formData.sessionsCount === count
+                          ? 'bg-primary border-primary text-black font-black'
+                          : 'bg-black/30 border-[#3E4E5B] text-muted-teal hover:text-white'
+                      }`}
+                    >
+                      {count}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Row 5: Notes (Sleek single-line input field) */}
               <div>
-                <label className="block text-[11px] font-mono uppercase text-muted-teal mb-0.5 font-bold">
+                <label className="block text-[10px] font-mono uppercase text-muted-teal mb-0.5 font-bold">
                   {isRtl ? 'ملاحظات وتفاصيل إضافية' : 'Custom Notes / Details'}
                 </label>
-                <textarea
-                  className="w-full bg-[#1e252b] border border-[#3E4E5B] text-white focus:outline-none focus:border-primary px-3 py-1.5 rounded-lg text-sm font-sans h-16 resize-none"
+                <input
+                  type="text"
+                  className="w-full bg-[#1e252b] border border-[#3E4E5B] text-white focus:outline-none focus:border-primary px-2.5 py-1.5 rounded-lg text-xs font-sans"
                   placeholder={isRtl ? 'تاريخ الدفع، مواعيد معينة أو إيصالات...' : 'Optional metadata notes...'}
                   value={formData.notes}
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                 />
               </div>
 
-              {/* Price (Editable only by Admin, Visible to Trainers as Read-Only) */}
-              <div>
-                <label className="block text-[11px] font-mono uppercase text-muted-teal mb-0.5 flex items-center justify-between font-bold">
-                  <span>{isRtl ? 'سعر الحصص / الباقة *' : 'Session/Package Price *'}</span>
-                  {!isAdmin && <span className="text-[10px] text-amber-400 font-extrabold">{isRtl ? '🔒 للمدير فقط' : '🔒 Admin Only'}</span>}
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  disabled={!isAdmin}
-                  required
-                  translate="no"
-                  dir="ltr"
-                  className={`w-full bg-[#1e252b] border border-[#3E4E5B] text-white focus:outline-none focus:border-primary px-3 py-1.5 rounded-lg text-sm font-mono text-center notranslate dir-ltr ${
-                    !isAdmin ? 'opacity-55 cursor-not-allowed bg-black/35 text-slate-400' : ''
-                  }`}
-                  placeholder="0"
-                  value={formData.price}
-                  onChange={(e) => setFormData({ ...formData, price: e.target.value === '' ? '' : Number(e.target.value) || 0 })}
-                  onFocus={(e) => e.target.select()}
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-1">
+              {/* Action Buttons */}
+              <div className="flex justify-end gap-2 pt-1 border-t border-[#3E4E5B]/40">
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-3.5 py-1.5 text-sm text-gray-400 hover:text-white"
+                  className="px-3.5 py-1.5 text-xs text-gray-400 hover:text-white transition duration-150"
                 >
                   {isRtl ? 'إلغاء' : 'Cancel'}
                 </button>
                 <button
                   type="submit"
-                  className="bg-primary text-black font-black px-4 py-1.5 rounded-lg text-sm hover:bg-opacity-90"
+                  className="bg-primary text-black font-black px-4 py-1.5 rounded-lg text-xs hover:bg-opacity-90 transition duration-150"
                 >
                   {isRtl ? 'حفظ البيانات' : 'Save'}
                 </button>
