@@ -17,6 +17,7 @@ export interface Member {
   registrationDate: string; // YYYY-MM-DD
   paidAmount?: number; // Total amount paid by member so far
   remainingAmount?: number; // Remaining amount to be paid (debt)
+  barcode?: string; // Unique scannable barcode ID (e.g. GYM-M-123456)
   history: {
     attendedDates: string[]; // List of YYYY-MM-DD dates
     missedDates: string[]; // List of YYYY-MM-DD dates representing missed schedules
@@ -33,6 +34,7 @@ export interface Trainer {
   salary?: number;
   salaryPaid?: boolean;
   password?: string;
+  barcode?: string; // Unique scannable barcode ID (e.g. GYM-T-123456)
 }
 
 export interface AttendanceRecord {

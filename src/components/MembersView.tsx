@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { Member, SubscriptionType } from '../types';
 import { translations } from '../lib/translations';
 import { realmDB, CURRENT_DATE_STR } from '../lib/realm';
-import { Plus, Search, HelpCircle, Edit2, Trash2, Printer, Activity, Check, X, Sliders } from 'lucide-react';
+import { Plus, Search, HelpCircle, Edit2, Trash2, Printer, Activity, Check, X, Sliders, IdCard, RefreshCw } from 'lucide-react';
 import MemberReport from './MemberReport';
+import BarcodeCardModal, { BarcodeCardItem, memberToCardItem } from './BarcodeCardModal';
+import { generateUniqueBarcode, getMemberBarcode } from '../lib/barcode';
 import { motion } from 'motion/react';
 
 interface MembersViewProps {
@@ -42,6 +44,7 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
   const [editingMember, setEditingMember] = useState<Member | null>(null);
   const [selectedReportMember, setSelectedReportMember] = useState<Member | null>(null);
   const [memberToDelete, setMemberToDelete] = useState<Member | null>(null);
+  const [barcodeCardsModal, setBarcodeCardsModal] = useState<BarcodeCardItem[] | null>(null);
   const [isManualEnglishDate, setIsManualEnglishDate] = useState(false);
   const [showPriceConfigModal, setShowPriceConfigModal] = useState(false);
 
@@ -89,6 +92,7 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
     subscriptionCategory: 'regular' as 'regular' | 'cardio',
     startDate: CURRENT_DATE_STR,
     isActive: true,
+    barcode: generateUniqueBarcode('M'),
   });
 
   const isMaleSectionOnly = role === 'male-trainer';
@@ -97,9 +101,11 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
   // Filters based on Trainer permissions & status selection
   const filteredMembers = members.filter(m => {
     // Search filter
+    const cleanSearch = searchTerm.toLowerCase();
     const matchesSearch = 
-      m.fullName.toLowerCase().includes(searchTerm.toLowerCase()) || 
-      m.phone.includes(searchTerm);
+      m.fullName.toLowerCase().includes(cleanSearch) || 
+      m.phone.includes(searchTerm) ||
+      getMemberBarcode(m).toLowerCase().includes(cleanSearch);
 
     if (!matchesSearch) return false;
 
@@ -190,12 +196,14 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
         startDate: formData.startDate,
         endDate: calcEndDate,
         isActive: formData.isActive,
+        barcode: formData.barcode.trim().toUpperCase() || getMemberBarcode(editingMember),
       };
       realmDB.saveMember(updated);
       setEditingMember(null);
     } else {
+      const newId = `m-${Date.now()}`;
       const created: Member = {
-        id: `m-${Date.now()}`,
+        id: newId,
         fullName: formData.fullName,
         phone: formData.phone,
         gender: finalGender,
@@ -208,6 +216,7 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
         endDate: calcEndDate,
         isActive: formData.isActive,
         registrationDate: CURRENT_DATE_STR,
+        barcode: formData.barcode.trim().toUpperCase() || generateUniqueBarcode('M'),
         history: {
           attendedDates: [],
           missedDates: []
@@ -227,6 +236,7 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
       subscriptionCategory: 'regular',
       startDate: CURRENT_DATE_STR,
       isActive: true,
+      barcode: generateUniqueBarcode('M'),
     });
     setShowAddModal(false);
     onRefresh();
@@ -245,6 +255,7 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
       subscriptionCategory: m.subscriptionCategory || 'regular',
       startDate: m.startDate,
       isActive: m.isActive,
+      barcode: getMemberBarcode(m),
     });
     setShowAddModal(true);
   };
@@ -296,16 +307,16 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
     <div className="space-y-6" dir={isRtl ? 'rtl' : 'ltr'}>
       
       {/* Upper desk actions */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 border-b border-muted-teal/15 pb-6 no-print">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 border-b border-muted-teal/15 pb-5 no-print">
         <div>
-          <h2 className="text-3xl font-black text-white uppercase tracking-wider flex items-center gap-3">
-            <span className="w-2.5 h-8 bg-primary rounded-full inline-block"></span>
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-white uppercase tracking-wider flex items-center gap-2.5 sm:gap-3">
+            <span className="w-2 sm:w-2.5 h-6 sm:h-8 bg-primary rounded-full inline-block shrink-0"></span>
             {t.navMembers}
           </h2>
-          <p className="text-sm text-muted-teal mt-1">{t.tagline}</p>
+          <p className="text-xs sm:text-sm text-muted-teal mt-1">{t.tagline}</p>
         </div>
         
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
           {isAdmin && (
             <button
               id="btn-configure-prices"
@@ -338,6 +349,16 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
           )}
 
           <button
+            id="btn-print-all-member-cards"
+            type="button"
+            onClick={() => setBarcodeCardsModal(filteredMembers.map((m) => memberToCardItem(m, lang)))}
+            className="flex items-center justify-center gap-2 px-4 py-3 bg-[#202931] border border-muted-teal/20 text-white font-bold text-xs rounded-xl shadow hover:bg-[#2A3540] transition duration-150 cursor-pointer whitespace-nowrap"
+          >
+            <IdCard className="w-4 h-4 text-primary" />
+            <span>{isRtl ? 'بطاقات الباركود' : 'Barcode Cards'}</span>
+          </button>
+
+          <button
             id="btn-add-new-member"
             onClick={() => {
               setEditingMember(null);
@@ -352,10 +373,11 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
                 subscriptionCategory: 'regular',
                 startDate: CURRENT_DATE_STR,
                 isActive: true,
+                barcode: generateUniqueBarcode('M'),
               });
               setShowAddModal(true);
             }}
-            className="flex items-center justify-center gap-2 px-6 py-3 bg-primary text-black font-extrabold uppercase tracking-widest text-xs rounded-xl shadow-lg hover:opacity-90 transition-all cursor-pointer"
+            className="col-span-2 sm:col-span-1 flex items-center justify-center gap-2 px-5 py-3 bg-primary text-black font-extrabold uppercase tracking-widest text-xs rounded-xl shadow-lg hover:opacity-90 transition-all cursor-pointer min-h-[44px]"
           >
             <Plus className="w-4 h-4 text-black stroke-[3]" />
             {t.addNew}
@@ -364,27 +386,27 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
       </div>
 
       {/* Grid search and Segment alert */}
-      <div className="flex flex-col md:flex-row items-center gap-4 bg-slate-gray/15 p-4 rounded-xl border border-muted-teal/10 no-print">
-        <div className="relative flex-1 w-full flex flex-col sm:flex-row gap-3">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3 sm:gap-4 bg-slate-gray/15 p-3 sm:p-4 rounded-xl border border-muted-teal/10 no-print">
+        <div className="relative flex-1 w-full flex flex-col sm:flex-row gap-2.5 sm:gap-3">
           <div className="relative flex-1">
-            <Search className="absolute top-1/2 left-3 -translate-y-1/2 text-muted-teal w-4 h-4" />
+            <Search className="absolute top-1/2 start-3.5 -translate-y-1/2 text-muted-teal w-4 h-4 pointer-events-none" />
             <input
               id="fld-member-search"
               type="text"
               placeholder={t.searchPlaceholder}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-black/30 border border-muted-teal/25 rounded-xl pl-10 pr-4 py-2 text-white text-sm focus:outline-none focus:border-primary placeholder-muted-teal/65"
+              className="w-full h-10 bg-black/30 border border-muted-teal/25 rounded-xl ps-10 pe-4 text-white text-sm focus:outline-none focus:border-primary placeholder-muted-teal/65"
             />
           </div>
           
           {/* Status filtering segmented badges */}
-          <div className="flex bg-black/45 hover:border-muted-teal/40 transition-colors border border-muted-teal/20 rounded-xl p-1 gap-1 self-start sm:self-auto shrink-0">
+          <div className="grid grid-cols-3 sm:flex bg-black/45 hover:border-muted-teal/40 transition-colors border border-muted-teal/20 rounded-xl p-1 gap-1 w-full sm:w-auto shrink-0">
             <button
               id="filter-all"
               type="button"
               onClick={() => setStatusFilter('all')}
-              className={`px-3.5 py-1 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
+              className={`px-3 py-2 sm:py-1 rounded-lg text-xs font-extrabold transition-all cursor-pointer whitespace-nowrap ${
                 statusFilter === 'all'
                   ? 'bg-primary text-black shadow-md'
                   : 'text-muted-teal hover:text-white'
@@ -396,7 +418,7 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
               id="filter-active"
               type="button"
               onClick={() => setStatusFilter('active')}
-              className={`px-3.5 py-1 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
+              className={`px-3 py-2 sm:py-1 rounded-lg text-xs font-extrabold transition-all cursor-pointer whitespace-nowrap ${
                 statusFilter === 'active'
                   ? 'bg-emerald-500 text-white shadow-md'
                   : 'text-muted-teal hover:text-white'
@@ -408,13 +430,13 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
               id="filter-expired"
               type="button"
               onClick={() => setStatusFilter('expired')}
-              className={`px-3.5 py-1 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
+              className={`px-2.5 py-2 sm:py-1 rounded-lg text-xs font-extrabold transition-all cursor-pointer whitespace-nowrap ${
                 statusFilter === 'expired'
                   ? 'bg-red-500 text-white shadow-md font-black ring-1 ring-red-400/40'
                   : 'text-muted-teal hover:text-white'
               }`}
             >
-              {isRtl ? 'الاشتراكات المنتهية' : 'Expired'}
+              {isRtl ? 'المنتهية' : 'Expired'}
             </button>
           </div>
         </div>
@@ -425,8 +447,156 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
         )}
       </div>
 
-      {/* Members Data Table */}
-      <div className="bg-slate-gray/25 border border-muted-teal/15 rounded-2xl overflow-hidden shadow-xl no-print">
+      {/* Mobile Cards View (< md) */}
+      <div className="md:hidden space-y-3 no-print">
+        {filteredMembers.length === 0 ? (
+          <div className="bg-slate-gray/25 border border-muted-teal/15 rounded-2xl px-5 py-12 text-center text-xs text-muted-teal italic">
+            {t.noRecords}
+          </div>
+        ) : (
+          filteredMembers.map((member) => {
+            const hasDebt = member.remainingAmount !== undefined && member.remainingAmount > 0;
+            const subPrice = member.subscriptionPrice !== undefined
+              ? member.subscriptionPrice
+              : getSubPrice(member.subscriptionType, member.subscriptionCategory || 'regular');
+            const planLabel = member.subscriptionType === 'monthly'
+              ? t.monthly
+              : member.subscriptionType === '3-months'
+              ? t['3-months']
+              : member.subscriptionType === '6-months'
+              ? t['6-months']
+              : t['1-year'];
+            return (
+              <div
+                key={member.id}
+                className={`bg-slate-gray/25 border rounded-2xl p-4 space-y-3 shadow-md ${
+                  hasDebt ? 'border-red-500/35' : 'border-muted-teal/15'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      {hasDebt && (
+                        <span className="h-2.5 w-2.5 rounded-full bg-red-500 shrink-0" />
+                      )}
+                      <h3 className={`text-sm font-black truncate ${hasDebt ? 'text-red-300' : 'text-white'}`}>
+                        {member.fullName}
+                      </h3>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-teal mt-1 tabular-nums">
+                      <span dir="ltr">{member.phone}</span>
+                      <span>·</span>
+                      <span dir="ltr" className="text-primary/90 font-semibold">{getMemberBarcode(member)}</span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => toggleMemberActive(member)}
+                    aria-label={member.isActive ? (isRtl ? 'نشط' : 'Active') : (isRtl ? 'متوقف' : 'Inactive')}
+                    className="relative flex items-center h-6 w-12 rounded-full p-0.5 cursor-pointer focus:outline-none transition-colors shrink-0"
+                    style={{ backgroundColor: member.isActive ? '#C4D600' : '#333F48' }}
+                  >
+                    <motion.div
+                      layout
+                      className="bg-white h-5 w-5 rounded-full shadow-md"
+                      animate={{ x: member.isActive ? (isRtl ? -22 : 22) : 0 }}
+                    />
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span className={`px-2 py-0.5 rounded font-bold ${member.gender === 'male' ? 'bg-blue-900/35 text-blue-300' : 'bg-pink-900/35 text-pink-300'}`}>
+                    {member.gender === 'male' ? t.male : t.female}
+                  </span>
+                  <span className={`px-2 py-0.5 rounded font-bold ${
+                    member.subscriptionCategory === 'cardio'
+                      ? 'bg-amber-400/15 text-amber-300'
+                      : 'bg-emerald-400/15 text-emerald-300'
+                  }`}>
+                    {member.subscriptionCategory === 'cardio' ? (isRtl ? 'كارديو' : 'Cardio') : (isRtl ? 'جيم' : 'Gym')}
+                  </span>
+                  <span className="px-2 py-0.5 rounded bg-black/30 text-light-gray font-semibold">
+                    {planLabel}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 text-[11px] bg-black/20 rounded-xl p-2.5 border border-muted-teal/10 tabular-nums">
+                  <div>
+                    <span className="text-muted-teal block text-[10px]">{t.startDate}</span>
+                    <span className="text-white font-semibold" dir="ltr">{member.startDate}</span>
+                  </div>
+                  <div>
+                    <span className="text-muted-teal block text-[10px]">{t.endDate}</span>
+                    <span className="text-white font-semibold" dir="ltr">{member.endDate}</span>
+                  </div>
+                  <div>
+                    <span className="text-muted-teal block text-[10px]">{isRtl ? 'السعر / المدفوع' : 'Price / Paid'}</span>
+                    <span className="text-primary font-bold">
+                      {subPrice} / {member.paidAmount ?? subPrice} {isRtl ? 'ج.م' : 'EGP'}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-muted-teal block text-[10px]">{isRtl ? 'المتبقي' : 'Remaining'}</span>
+                    {hasDebt ? (
+                      <button
+                        type="button"
+                        onClick={() => handleSettleDebt(member)}
+                        className="text-red-400 font-black underline cursor-pointer text-start"
+                      >
+                        {member.remainingAmount} {isRtl ? 'ج.م (تسوية)' : 'EGP (Settle)'}
+                      </button>
+                    ) : (
+                      <span className="text-emerald-400 font-bold">{isRtl ? 'خالص' : 'Paid'}</span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-4 gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setBarcodeCardsModal([memberToCardItem(member, lang)])}
+                    className="h-10 flex items-center justify-center gap-1 bg-black/30 border border-muted-teal/20 text-primary rounded-xl text-[11px] font-bold cursor-pointer active:scale-95 transition-transform"
+                    title={isRtl ? 'بطاقة الباركود' : 'Barcode Card'}
+                  >
+                    <IdCard className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedReportMember(member)}
+                    className="h-10 flex items-center justify-center gap-1 bg-black/30 border border-muted-teal/20 text-primary rounded-xl text-[11px] font-bold cursor-pointer active:scale-95 transition-transform"
+                    title={t.printReport}
+                  >
+                    <Printer className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleEdit(member)}
+                    className="h-10 flex items-center justify-center gap-1 bg-black/30 border border-muted-teal/20 text-sky-400 rounded-xl text-[11px] font-bold cursor-pointer active:scale-95 transition-transform"
+                    title={t.editItem}
+                  >
+                    <Edit2 className="w-4 h-4" />
+                  </button>
+                  {isAdmin ? (
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(member.id)}
+                      className="h-10 flex items-center justify-center gap-1 bg-red-950/30 border border-red-500/25 text-red-400 rounded-xl text-[11px] font-bold cursor-pointer active:scale-95 transition-transform"
+                      title={t.deleteItem}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  ) : (
+                    <div />
+                  )}
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Members Data Table (Desktop md+) */}
+      <div className="hidden md:block bg-slate-gray/25 border border-muted-teal/15 rounded-2xl overflow-hidden shadow-xl no-print">
         <div className="overflow-x-auto">
           <table className="w-full text-inner-grid text-sm text-light-gray text-left rtl:text-right">
             <thead className="text-xs uppercase bg-black/25 text-muted-teal border-b border-muted-teal/15">
@@ -481,7 +651,12 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
                         )}
                       </div>
                     </td>
-                    <td className="px-6 py-4 font-mono font-bold">{member.phone}</td>
+                    <td className="px-6 py-4 font-mono font-bold">
+                      <div className="tabular-nums">{member.phone}</div>
+                      <div className="text-[11px] text-muted-teal tabular-nums mt-0.5">
+                        {getMemberBarcode(member)}
+                      </div>
+                    </td>
                     <td className="px-6 py-4">
                       <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase ${member.gender === 'male' ? 'bg-blue-900/30 text-blue-300' : 'bg-pink-900/30 text-pink-300'}`}>
                         {member.gender === 'male' ? t.male : t.female}
@@ -558,6 +733,14 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
                     <td className="px-6 py-4">
                       <div className="flex items-center justify-center gap-2">
                         <button
+                          id={`btn-card-mem-${member.id}`}
+                          onClick={() => setBarcodeCardsModal([memberToCardItem(member, lang)])}
+                          title={isRtl ? 'بطاقة الباركود' : 'Barcode Card'}
+                          className="p-1.5 bg-slate-gray/40 border border-muted-teal/20 text-primary hover:bg-primary/20 hover:border-primary/40 rounded transition-all cursor-pointer"
+                        >
+                          <IdCard className="w-4 h-4" />
+                        </button>
+                        <button
                           id={`btn-report-mem-${member.id}`}
                           onClick={() => setSelectedReportMember(member)}
                           title={t.printReport}
@@ -603,279 +786,337 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
         />
       )}
 
+      {/* Barcode Card Modal */}
+      {barcodeCardsModal && (
+        <BarcodeCardModal
+          lang={lang}
+          items={barcodeCardsModal}
+          onClose={() => setBarcodeCardsModal(null)}
+        />
+      )}
+
       {/* Add / Edit Member Overlay Form */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/85 flex items-center justify-center p-4 animate-fadeIn" dir={isRtl ? 'rtl' : 'ltr'}>
-          <div className="bg-dark-charcoal border border-muted-teal/30 max-w-sm w-full rounded-2xl p-4 shadow-2xl relative max-h-[95vh] overflow-y-auto">
-            <h3 className="text-sm font-black text-white uppercase tracking-wider mb-2 border-b border-muted-teal/15 pb-1.5">
-              {editingMember ? t.editMemberTitle : t.addMemberTitle}
-            </h3>
-            
-            <form onSubmit={handleSubmit} className="space-y-2.5">
-              
-              {/* Row 1: Full Name and Phone side-by-side */}
-              <div className="grid grid-cols-2 gap-2">
-                {/* Full Name field */}
-                <div>
-                  <label className="block text-[10px] text-muted-teal uppercase font-mono mb-0.5 font-bold">{t.fullName}</label>
-                  <input
-                    id="fld-[fullName]"
-                    type="text"
-                    required
-                    placeholder="Youssef Mansour"
-                    value={formData.fullName}
-                    onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                    className="w-full bg-black/40 border border-muted-teal/25 rounded-lg px-2.5 py-1 text-white text-xs focus:outline-none focus:border-primary"
-                  />
-                </div>
+        <div
+          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+          dir={isRtl ? 'rtl' : 'ltr'}
+          onClick={() => setShowAddModal(false)}
+        >
+          <div
+            className="bg-[#212a32] border border-muted-teal/25 w-full max-w-lg rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Sticky Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-muted-teal/15 bg-[#1a2229] shrink-0">
+              <h3 className="text-base font-bold text-white">
+                {editingMember ? t.editMemberTitle : t.addMemberTitle}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="p-1.5 text-muted-teal hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+                aria-label={isRtl ? 'إغلاق' : 'Close'}
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
 
-                {/* Phone Field */}
-                <div>
-                  <label className="block text-[10px] text-muted-teal uppercase font-mono mb-0.5 font-bold">{t.phone}</label>
-                  <input
-                    id="fld-[phone]"
-                    type="tel"
-                    required
-                    placeholder="+96650XXXXXXX"
-                    value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full bg-black/40 border border-muted-teal/25 rounded-lg px-2.5 py-1 text-white text-xs focus:outline-none focus:border-primary font-mono"
-                  />
-                </div>
-              </div>
+            <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+              {/* Scrollable Body */}
+              <div className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1">
+                {/* Row 1: Full Name & Phone */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs text-muted-teal mb-1.5 font-semibold">
+                      {isRtl ? 'اسم المشترك' : t.fullName}
+                    </label>
+                    <input
+                      id="fld-[fullName]"
+                      type="text"
+                      required
+                      placeholder={isRtl ? 'مثال: أحمد محمد علي' : 'e.g. Youssef Mansour'}
+                      value={formData.fullName}
+                      onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                      className="w-full h-10 bg-[#151c22] border border-muted-teal/25 rounded-xl px-3.5 text-white text-sm focus:outline-none focus:border-primary"
+                    />
+                  </div>
 
-              {/* Row 2: Gender Selection & Subscription Category side-by-side */}
-              <div className="grid grid-cols-2 gap-2">
-                {/* Gender selection */}
-                <div>
-                  <label className="block text-[10px] text-muted-teal uppercase font-mono mb-1 font-bold">{t.gender}</label>
-                  <div className="grid grid-cols-2 gap-1">
-                    <button
-                      id="btn-gender-select-male"
-                      type="button"
-                      disabled={isFemaleSectionOnly}
-                      onClick={() => setFormData({ ...formData, gender: 'male' })}
-                      className={`flex items-center justify-center gap-1.5 py-1 px-1 border rounded-lg cursor-pointer transition-all duration-150 text-[11px] ${
-                        formData.gender === 'male' 
-                          ? 'border-blue-400 text-white bg-blue-500/10 font-black' 
-                          : 'border-muted-teal/15 text-light-gray bg-black/25'
-                      } ${isFemaleSectionOnly ? 'opacity-35 cursor-not-allowed' : ''}`}
-                    >
-                      <span>{t.male}</span>
-                    </button>
-                    <button
-                      id="btn-gender-select-female"
-                      type="button"
-                      disabled={isMaleSectionOnly}
-                      onClick={() => setFormData({ ...formData, gender: 'female' })}
-                      className={`flex items-center justify-center gap-1.5 py-1 px-1 border rounded-lg cursor-pointer transition-all duration-150 text-[11px] ${
-                        formData.gender === 'female' 
-                          ? 'border-pink-400 text-white bg-pink-500/10 font-black' 
-                          : 'border-muted-teal/15 text-light-gray bg-black/25'
-                      } ${isMaleSectionOnly ? 'opacity-35 cursor-not-allowed' : ''}`}
-                    >
-                      <span>{t.female}</span>
-                    </button>
+                  <div>
+                    <label className="block text-xs text-muted-teal mb-1.5 font-semibold">
+                      {isRtl ? 'رقم الهاتف' : t.phone}
+                    </label>
+                    <input
+                      id="fld-[phone]"
+                      type="tel"
+                      required
+                      dir="ltr"
+                      placeholder="010XXXXXXXX"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      className="w-full h-10 bg-[#151c22] border border-muted-teal/25 rounded-xl px-3.5 text-white text-sm text-center tabular-nums focus:outline-none focus:border-primary"
+                    />
                   </div>
                 </div>
 
-                {/* Subscription Category: Regular vs Cardio */}
+                {/* Row 2: Gender & Category */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs text-muted-teal mb-1.5 font-semibold">
+                      {isRtl ? 'النوع' : t.gender}
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        id="btn-gender-select-male"
+                        type="button"
+                        disabled={isFemaleSectionOnly}
+                        onClick={() => setFormData({ ...formData, gender: 'male' })}
+                        className={`h-10 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
+                          formData.gender === 'male'
+                            ? 'border-blue-400 text-blue-200 bg-blue-500/15'
+                            : 'border-muted-teal/20 text-light-gray bg-[#151c22] hover:border-muted-teal/40'
+                        } ${isFemaleSectionOnly ? 'opacity-35 cursor-not-allowed' : ''}`}
+                      >
+                        {t.male}
+                      </button>
+                      <button
+                        id="btn-gender-select-female"
+                        type="button"
+                        disabled={isMaleSectionOnly}
+                        onClick={() => setFormData({ ...formData, gender: 'female' })}
+                        className={`h-10 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
+                          formData.gender === 'female'
+                            ? 'border-pink-400 text-pink-200 bg-pink-500/15'
+                            : 'border-muted-teal/20 text-light-gray bg-[#151c22] hover:border-muted-teal/40'
+                        } ${isMaleSectionOnly ? 'opacity-35 cursor-not-allowed' : ''}`}
+                      >
+                        {t.female}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs text-muted-teal mb-1.5 font-semibold">
+                      {isRtl ? 'نوع الاشتراك' : 'Category'}
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        id="btn-category-select-regular"
+                        type="button"
+                        onClick={() => {
+                          const p = getSubPrice(formData.subscriptionType, 'regular');
+                          setFormData({
+                            ...formData,
+                            subscriptionCategory: 'regular',
+                            subscriptionPrice: p,
+                            paidAmount: p,
+                          });
+                        }}
+                        className={`h-10 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
+                          formData.subscriptionCategory === 'regular'
+                            ? 'border-emerald-400 text-emerald-200 bg-emerald-500/15'
+                            : 'border-muted-teal/20 text-light-gray bg-[#151c22] hover:border-muted-teal/40'
+                        }`}
+                      >
+                        {isRtl ? 'جيم' : 'Gym'}
+                      </button>
+                      <button
+                        id="btn-category-select-cardio"
+                        type="button"
+                        onClick={() => {
+                          const p = getSubPrice(formData.subscriptionType, 'cardio');
+                          setFormData({
+                            ...formData,
+                            subscriptionCategory: 'cardio',
+                            subscriptionPrice: p,
+                            paidAmount: p,
+                          });
+                        }}
+                        className={`h-10 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
+                          formData.subscriptionCategory === 'cardio'
+                            ? 'border-amber-400 text-amber-200 bg-amber-500/15'
+                            : 'border-muted-teal/20 text-light-gray bg-[#151c22] hover:border-muted-teal/40'
+                        }`}
+                      >
+                        {isRtl ? 'كارديو' : 'Cardio'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Row 3: Subscription Plan Duration */}
                 <div>
-                  <label className="block text-[10px] text-muted-teal uppercase font-mono mb-1 font-bold">
-                    {isRtl ? 'نوع الاشتراك' : 'Category'}
+                  <label className="block text-xs text-muted-teal mb-1.5 font-semibold">
+                    {isRtl ? 'مدة الباقة' : t.subType}
                   </label>
-                  <div className="grid grid-cols-2 gap-1">
-                    <button
-                      id="btn-category-select-regular"
-                      type="button"
-                      onClick={() => {
-                        const p = getSubPrice(formData.subscriptionType, 'regular');
-                        setFormData({ 
-                          ...formData, 
-                          subscriptionCategory: 'regular',
-                          subscriptionPrice: p,
-                          paidAmount: p
-                        });
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {(['monthly', '3-months', '6-months', '1-year'] as SubscriptionType[]).map((st) => (
+                      <button
+                        id={`tier-select-${st}`}
+                        key={st}
+                        type="button"
+                        onClick={() => {
+                          const p = getSubPrice(st, formData.subscriptionCategory);
+                          setFormData({
+                            ...formData,
+                            subscriptionType: st,
+                            subscriptionPrice: p,
+                            paidAmount: p,
+                          });
+                        }}
+                        className={`h-10 px-2 text-xs font-bold border rounded-xl transition-colors cursor-pointer text-center whitespace-nowrap ${
+                          formData.subscriptionType === st
+                            ? 'border-primary bg-primary/15 text-primary'
+                            : 'border-muted-teal/20 bg-[#151c22] text-light-gray hover:border-muted-teal/40'
+                        }`}
+                      >
+                        {st === 'monthly'
+                          ? isRtl ? 'شهري' : '1M'
+                          : st === '3-months'
+                          ? isRtl ? '3 أشهر' : '3M'
+                          : st === '6-months'
+                          ? isRtl ? '6 أشهر' : '6M'
+                          : isRtl ? 'سنة' : '1Y'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Row 4: Price, Paid, Remaining (strictly equal height & bottom-aligned) */}
+                <div className="grid grid-cols-3 gap-3 items-end">
+                  <div>
+                    <label className="block text-xs text-muted-teal mb-1.5 font-semibold truncate">
+                      {isRtl ? 'السعر (ج.م)' : 'Price (EGP)'}
+                    </label>
+                    <input
+                      id="fld-[subscriptionPrice]"
+                      type="number"
+                      min="0"
+                      required
+                      translate="no"
+                      dir="ltr"
+                      disabled={!isAdmin}
+                      value={formData.subscriptionPrice}
+                      onChange={(e) => {
+                        const val = e.target.value === '' ? '' : Number(e.target.value);
+                        setFormData({ ...formData, subscriptionPrice: val, paidAmount: val });
                       }}
-                      className={`flex items-center justify-center gap-1 py-1 px-1 border rounded-lg cursor-pointer transition-all duration-150 text-[11px] ${
-                        formData.subscriptionCategory === 'regular' 
-                          ? 'border-emerald-500 text-white bg-emerald-500/10 font-black' 
-                          : 'border-[#3E4E5B]/40 text-light-gray bg-black/25 hover:border-muted-teal/35'
+                      onFocus={(e) => e.target.select()}
+                      className={`w-full h-10 bg-[#151c22] border border-muted-teal/25 rounded-xl px-3 text-white text-sm text-center tabular-nums focus:outline-none focus:border-primary ${
+                        !isAdmin ? 'opacity-50 cursor-not-allowed' : ''
                       }`}
-                    >
-                      <span>{isRtl ? 'جيم' : 'Gym'}</span>
-                    </button>
-                    <button
-                      id="btn-category-select-cardio"
-                      type="button"
-                      onClick={() => {
-                        const p = getSubPrice(formData.subscriptionType, 'cardio');
-                        setFormData({ 
-                          ...formData, 
-                          subscriptionCategory: 'cardio',
-                          subscriptionPrice: p,
-                          paidAmount: p
-                        });
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs text-muted-teal mb-1.5 font-semibold truncate">
+                      {isRtl ? 'المدفوع' : 'Paid'}
+                    </label>
+                    <input
+                      id="fld-[paidAmount]"
+                      type="number"
+                      min="0"
+                      required
+                      translate="no"
+                      dir="ltr"
+                      value={formData.paidAmount}
+                      onChange={(e) => {
+                        const val = e.target.value === '' ? '' : Number(e.target.value);
+                        setFormData({ ...formData, paidAmount: val });
                       }}
-                      className={`flex items-center justify-center gap-1 py-1 px-1 border rounded-lg cursor-pointer transition-all duration-155 text-[11px] ${
-                        formData.subscriptionCategory === 'cardio' 
-                          ? 'border-amber-400 text-white bg-amber-500/10 font-black' 
-                          : 'border-[#3E4E5B]/40 text-light-gray bg-black/25 hover:border-muted-teal/35'
-                      }`}
+                      onFocus={(e) => e.target.select()}
+                      placeholder={String(formData.subscriptionPrice)}
+                      className="w-full h-10 bg-[#151c22] border border-muted-teal/25 rounded-xl px-3 text-white text-sm text-center tabular-nums focus:outline-none focus:border-primary"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs text-red-400 mb-1.5 font-semibold truncate">
+                      {isRtl ? 'المتبقي' : 'Remaining'}
+                    </label>
+                    <div className="w-full h-10 bg-red-950/25 border border-red-500/30 rounded-xl px-3 text-red-300 text-sm tabular-nums font-bold flex items-center justify-center">
+                      {Math.max(0, Number(formData.subscriptionPrice || 0) - Number(formData.paidAmount || 0))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Row 5: Start Date & End Date */}
+                <div className="grid grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs text-muted-teal mb-1.5 font-semibold">
+                      {isRtl ? 'تاريخ البدء' : 'Start Date'}
+                    </label>
+                    <input
+                      id="fld-[startDate]"
+                      type="date"
+                      required
+                      dir="ltr"
+                      value={formData.startDate}
+                      onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
+                      className="w-full h-10 bg-[#151c22] border border-muted-teal/25 rounded-xl px-3 text-white text-sm text-center tabular-nums focus:outline-none focus:border-primary"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs text-muted-teal mb-1.5 font-semibold">
+                      {isRtl ? 'تاريخ الانتهاء' : 'End Date'}
+                    </label>
+                    <div
+                      id="fld-[endDate]"
+                      dir="ltr"
+                      className="w-full h-10 bg-black/35 border border-muted-teal/20 rounded-xl px-3 text-slate-300 text-sm tabular-nums font-semibold flex items-center justify-center"
                     >
-                      <span>{isRtl ? 'كارديو' : 'Cardio'}</span>
+                      {currentCalculatedEndDate}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Row 6: Member Barcode ID */}
+                <div>
+                  <label className="block text-xs text-muted-teal mb-1.5 font-semibold">
+                    {isRtl ? 'كود الباركود للعضو' : 'Member Barcode ID'}
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      id="fld-member-barcode"
+                      type="text"
+                      dir="ltr"
+                      value={formData.barcode}
+                      onChange={(e) => setFormData({ ...formData, barcode: e.target.value.toUpperCase() })}
+                      placeholder="M123456"
+                      className="flex-1 h-10 bg-[#151c22] border border-muted-teal/25 rounded-xl px-3.5 text-white text-sm text-center font-bold tracking-wider tabular-nums focus:outline-none focus:border-primary"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setFormData({ ...formData, barcode: generateUniqueBarcode('M') })}
+                      title={isRtl ? 'توليد باركود جديد' : 'Generate new barcode'}
+                      className="h-10 w-10 shrink-0 flex items-center justify-center bg-[#151c22] hover:bg-primary/15 border border-muted-teal/25 hover:border-primary/40 rounded-xl text-primary cursor-pointer transition-colors"
+                    >
+                      <RefreshCw className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
               </div>
 
-              {/* Row 3: Subscription Tiers Select in a single row */}
-              <div>
-                <label className="block text-[10px] text-muted-teal uppercase font-mono mb-0.5 font-bold">{t.subType}</label>
-                <div className="grid grid-cols-4 gap-1">
-                  {(['monthly', '3-months', '6-months', '1-year'] as SubscriptionType[]).map((st) => (
-                    <button
-                      id={`tier-select-${st}`}
-                      key={st}
-                      type="button"
-                      onClick={() => {
-                        const p = getSubPrice(st, formData.subscriptionCategory);
-                        setFormData({ 
-                          ...formData, 
-                          subscriptionType: st,
-                          subscriptionPrice: p,
-                          paidAmount: p
-                        });
-                      }}
-                      className={`py-1 px-1.5 text-[10px] font-bold border rounded-lg transition-all cursor-pointer text-center ${
-                        formData.subscriptionType === st 
-                          ? 'border-primary bg-primary/10 text-primary font-bold' 
-                          : 'border-muted-teal/15 bg-black/20 text-light-gray hover:border-muted-teal/35'
-                      }`}
-                    >
-                      {st === 'monthly' ? (isRtl ? 'شهري' : '1M') : 
-                       st === '3-months' ? (isRtl ? '٣ أشهر' : '3M') : 
-                       st === '6-months' ? (isRtl ? '٦ أشهر' : '6M') : (isRtl ? 'سنة' : '1Y')}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Row 4: Financial metrics (Price, Paid amount, and Remaining debt side-by-side) */}
-              <div className="grid grid-cols-3 gap-2">
-                {/* Subscription Price Input */}
-                <div>
-                  <label className="block text-[10px] text-muted-teal uppercase font-mono mb-0.5 font-bold">
-                    {t.subscriptionPriceLabel}
-                  </label>
-                  <input
-                    id="fld-[subscriptionPrice]"
-                    type="number"
-                    min="0"
-                    required
-                    translate="no"
-                    dir="ltr"
-                    disabled={!isAdmin}
-                    value={formData.subscriptionPrice}
-                    onChange={(e) => {
-                      const val = e.target.value === '' ? '' : Number(e.target.value);
-                      setFormData({ ...formData, subscriptionPrice: val, paidAmount: val });
-                    }}
-                    onFocus={(e) => e.target.select()}
-                    className={`w-full bg-black/40 border border-muted-teal/25 rounded-lg px-2 py-1 text-white text-xs focus:outline-none focus:border-primary font-mono text-center notranslate dir-ltr ${!isAdmin ? 'opacity-50 cursor-not-allowed bg-black/60' : ''}`}
-                  />
-                </div>
-
-                {/* Paid Amount */}
-                <div>
-                  <label className="block text-[10px] text-muted-teal uppercase font-mono mb-0.5 font-bold">
-                    {isRtl ? 'المدفوع' : 'Paid'}
-                  </label>
-                  <input
-                    id="fld-[paidAmount]"
-                    type="number"
-                    min="0"
-                    required
-                    translate="no"
-                    dir="ltr"
-                    value={formData.paidAmount}
-                    onChange={(e) => {
-                      const val = e.target.value === '' ? '' : Number(e.target.value);
-                      setFormData({ ...formData, paidAmount: val });
-                    }}
-                    onFocus={(e) => e.target.select()}
-                    className="w-full bg-black/40 border border-muted-teal/25 rounded-lg px-2 py-1 text-white text-xs focus:outline-none focus:border-primary font-mono text-center notranslate dir-ltr"
-                    placeholder={String(formData.subscriptionPrice)}
-                  />
-                </div>
-
-                {/* Remaining Debt */}
-                <div>
-                  <label className="block text-[10px] text-[#FF4D4D] uppercase font-mono mb-0.5 font-bold">
-                    {isRtl ? 'المتبقي' : 'Debt'}
-                  </label>
-                  <div className="w-full bg-red-950/20 border border-red-500/20 rounded-lg px-2 py-1.5 text-red-400 text-xs font-mono text-center font-bold flex items-center justify-center min-h-[26px]">
-                    {Math.max(0, Number(formData.subscriptionPrice || 0) - Number(formData.paidAmount || 0))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Row 5: Start Date & End Date side-by-side */}
-              <div className="grid grid-cols-2 gap-2" dir={isRtl ? 'rtl' : 'ltr'}>
-                {/* Start Date */}
-                <div className="text-start">
-                  <label className="block text-[10px] text-muted-teal uppercase font-mono mb-0.5 font-bold text-start">
-                    {isRtl ? 'تاريخ البدء' : 'Start Date'}
-                  </label>
-                  <input
-                    id="fld-[startDate]"
-                    type="text"
-                    translate="no"
-                    placeholder="YYYY-MM-DD"
-                    required
-                    value={formData.startDate}
-                    onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                    className="w-full bg-black/40 border border-muted-teal/25 rounded-lg px-2 py-1 text-white text-xs focus:outline-none focus:border-primary font-mono text-center font-bold notranslate"
-                  />
-                </div>
-
-                {/* End Date */}
-                <div className="text-start">
-                  <label className="block text-[10px] text-muted-teal uppercase font-mono mb-0.5 font-bold text-start">
-                    {isRtl ? 'تاريخ الانتهاء' : 'End Date'}
-                  </label>
-                  <input
-                    id="fld-[endDate]"
-                    type="text"
-                    readOnly
-                    translate="no"
-                    value={currentCalculatedEndDate}
-                    className="w-full bg-black/60 border border-muted-teal/25 rounded-lg px-2 py-1 text-slate-300 text-xs focus:outline-none focus:border-primary font-mono text-center font-bold cursor-not-allowed notranslate"
-                  />
-                </div>
-              </div>
-
-              {/* Form buttons actions */}
-              <div className="flex justify-end gap-2 pt-2 border-t border-muted-teal/15 mt-2">
+              {/* Sticky Footer */}
+              <div className="flex items-center justify-end gap-2.5 px-6 py-4 border-t border-muted-teal/15 bg-[#1a2229] shrink-0">
                 <button
                   id="btn-cancel-form"
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-3.5 py-1 bg-slate-gray text-white font-bold text-xs uppercase tracking-wider rounded-lg hover:bg-slate-gray/80 transition-all cursor-pointer"
+                  className="h-10 px-5 bg-slate-gray hover:bg-slate-gray/80 text-white font-bold text-xs rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                 >
-                  <X className="w-3.5 h-3.5 inline-block mr-1 align-text-bottom" />
-                  {isRtl ? 'إلغاء' : 'Cancel'}
+                  <X className="w-4 h-4" />
+                  <span>{isRtl ? 'إلغاء' : 'Cancel'}</span>
                 </button>
                 <button
                   id="btn-save-member-form"
                   type="submit"
-                  className="px-4 py-1 bg-primary text-black font-extrabold text-xs uppercase tracking-widest rounded-lg hover:opacity-95 transition-all cursor-pointer"
+                  className="h-10 px-6 bg-primary text-black font-bold text-xs rounded-xl hover:opacity-90 transition-opacity cursor-pointer flex items-center justify-center gap-1.5"
                 >
-                  <Check className="w-3.5 h-3.5 inline-block mr-1 align-text-bottom stroke-[3]" />
-                  {t.saveChange}
+                  <Check className="w-4 h-4 stroke-[2.5]" />
+                  <span>{isRtl ? 'حفظ البيانات' : t.saveChange}</span>
                 </button>
               </div>
-
             </form>
           </div>
         </div>
@@ -883,18 +1124,18 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
 
       {/* Custom Delete Confirmation Modal */}
       {memberToDelete && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/85 flex items-center justify-center p-4">
-          <div className="bg-dark-charcoal border border-red-500/30 max-w-md w-full rounded-2xl p-6 shadow-2xl relative">
-            <h3 className="text-lg font-black text-red-400 uppercase tracking-wider mb-2 flex items-center gap-2">
-              <span className="w-2.5 h-6 bg-red-500 rounded-full inline-block"></span>
+        <div className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-3 sm:p-4" dir={isRtl ? 'rtl' : 'ltr'}>
+          <div className="bg-dark-charcoal border border-red-500/30 max-w-md w-full max-h-[90dvh] overflow-y-auto rounded-2xl p-5 sm:p-6 shadow-2xl relative">
+            <h3 className="text-base sm:text-lg font-black text-red-400 uppercase tracking-wider mb-2 flex items-center gap-2">
+              <span className="w-2.5 h-6 bg-red-500 rounded-full inline-block shrink-0"></span>
               {isRtl ? 'تأكيد الحذف النهائي' : 'Confirm Permanent Deletion'}
             </h3>
-            <p className="text-sm text-light-gray mb-6 leading-relaxed">
+            <p className="text-sm text-light-gray mb-5 leading-relaxed">
               {isRtl 
                 ? `هل أنت متأكد تماماً من حذف العضو "${memberToDelete.fullName}" بشكل نهائي؟ هذا الإجراء لا يمكن التراجع عنه وسوف يؤثر على كامل المدفوعات والتقارير المرتبطة به.`
                 : `Are you sure you want to permanently delete user "${memberToDelete.fullName}"? All historic check-ins, logs, and billing reports associated with this member will be permanently customized or dropped.`}
             </p>
-            <div className="flex justify-end gap-3 pt-4 border-t border-muted-teal/15">
+            <div className="grid grid-cols-2 sm:flex sm:justify-end gap-2.5 pt-4 border-t border-muted-teal/15">
               <button
                 id="btn-cancel-delete"
                 onClick={() => setMemberToDelete(null)}
@@ -916,24 +1157,28 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
 
       {/* Price Configuration Modal for Admin of the gym */}
       {showPriceConfigModal && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/85 flex items-center justify-center p-4">
-          <div className="bg-dark-charcoal border border-primary/20 max-w-4xl w-full rounded-2xl p-6 shadow-2xl relative animate-in fade-in zoom-in duration-150">
-            <button
-              onClick={() => setShowPriceConfigModal(false)}
-              className="absolute top-4 right-4 text-muted-teal hover:text-white transition-colors"
-            >
-              <X className="w-6 h-6" />
-            </button>
-
-            <h3 className="text-xl font-black text-[#C4D600] uppercase tracking-wide mb-2 flex items-center gap-3">
-              <span className="w-2.5 h-6 bg-primary rounded-full inline-block"></span>
-              {isRtl ? 'إعداد تسعيرات الاشتراك والحصص الافتراضية' : 'Default Program & Ticket Rates'}
-            </h3>
-            <p className="text-xs text-muted-teal mb-6 font-mono">
-              {isRtl 
-                ? 'قم بتعيين الرسوم التلقائية للاشتراكات في صالة الجيم، باقات الكارديو وباقات الحصص لتسهيل التسجيل وحفظ سلامة السجلات.' 
-                : 'Define default pricing tables for standard memberships, cardio passes, and single/package sessions.'}
-            </p>
+        <div className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-3 sm:p-4" dir={isRtl ? 'rtl' : 'ltr'}>
+          <div className="bg-dark-charcoal border border-primary/20 max-w-4xl w-full max-h-[90dvh] flex flex-col overflow-hidden rounded-2xl shadow-2xl relative">
+            <div className="flex items-start justify-between gap-3 px-4 sm:px-6 py-4 border-b border-muted-teal/15 bg-[#1a2229] shrink-0">
+              <div className="min-w-0">
+                <h3 className="text-base sm:text-xl font-black text-[#C4D600] uppercase tracking-wide flex items-center gap-2.5">
+                  <span className="w-2 h-6 bg-primary rounded-full inline-block shrink-0"></span>
+                  <span>{isRtl ? 'إعداد تسعيرات الاشتراك والحصص الافتراضية' : 'Default Program & Ticket Rates'}</span>
+                </h3>
+                <p className="text-[11px] sm:text-xs text-muted-teal mt-1">
+                  {isRtl 
+                    ? 'قم بتعيين الرسوم التلقائية للاشتراكات في صالة الجيم، باقات الكارديو وباقات الحصص لتسهيل التسجيل وحفظ سلامة السجلات.' 
+                    : 'Define default pricing tables for standard memberships, cardio passes, and single/package sessions.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowPriceConfigModal(false)}
+                className="p-1.5 text-muted-teal hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer shrink-0"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
 
             <form onSubmit={(e) => {
               e.preventDefault();
@@ -965,9 +1210,9 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
 
               setShowPriceConfigModal(false);
               onRefresh();
-            }} className="space-y-6">
+            }} className="flex flex-col flex-1 min-h-0">
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="p-4 sm:p-6 overflow-y-auto flex-1 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
                 
                 {/* Regular Gym Column */}
                 <div className="bg-slate-gray/10 p-4 rounded-xl border border-emerald-500/10 space-y-4">
@@ -1145,22 +1390,22 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
               </div>
 
               {/* Action Buttons */}
-              <div className="flex justify-end gap-3 pt-4 border-t border-muted-teal/15 mt-2">
+              <div className="flex justify-end gap-2.5 px-4 sm:px-6 py-4 border-t border-muted-teal/15 bg-[#1a2229] shrink-0">
                 <button
                   id="btn-close-pricing-modal"
                   type="button"
                   onClick={() => setShowPriceConfigModal(false)}
-                  className="px-4 py-2 bg-slate-gray text-white font-bold text-xs uppercase tracking-wider rounded-xl hover:bg-slate-gray/80 transition-all cursor-pointer"
+                  className="h-10 px-4 bg-slate-gray text-white font-bold text-xs uppercase tracking-wider rounded-xl hover:bg-slate-gray/80 transition-all cursor-pointer"
                 >
                   {isRtl ? 'إلغاء' : 'Cancel'}
                 </button>
                 <button
                   id="btn-save-pricing-modal"
                   type="submit"
-                  className="px-5 py-2 bg-primary text-black font-extrabold text-xs uppercase tracking-widest rounded-xl hover:opacity-95 transition-all cursor-pointer"
+                  className="h-10 px-5 bg-primary text-black font-extrabold text-xs uppercase tracking-widest rounded-xl hover:opacity-95 transition-all cursor-pointer flex items-center gap-1.5"
                 >
-                  <Check className="w-4 h-4 inline-block mr-1 align-text-bottom stroke-[3]" />
-                  {isRtl ? 'حفظ السياسة السعرية' : 'Save Rates'}
+                  <Check className="w-4 h-4 stroke-[3]" />
+                  <span>{isRtl ? 'حفظ السياسة السعرية' : 'Save Rates'}</span>
                 </button>
               </div>
 

@@ -113,13 +113,13 @@ export default function LogsView({ role, lang, onRefresh }: LogsViewProps) {
     <div className="space-y-6" dir={isRtl ? 'rtl' : 'ltr'}>
       
       {/* HEADER BANNER */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 border-b border-muted-teal/15 pb-6">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 border-b border-muted-teal/15 pb-5 sm:pb-6">
         <div>
-          <h2 className="text-3xl font-black text-white uppercase tracking-wider flex items-center gap-3">
-            <span className="w-2.5 h-8 bg-primary rounded-full inline-block"></span>
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-white uppercase tracking-wider flex items-center gap-2.5 sm:gap-3">
+            <span className="w-2 sm:w-2.5 h-6 sm:h-8 bg-primary rounded-full inline-block shrink-0"></span>
             {isRtl ? 'سجل العمليات والمعاملات المالي' : 'Audit Logs & Live Ledger'}
           </h2>
-          <p className="text-sm text-muted-teal mt-1">
+          <p className="text-xs sm:text-sm text-muted-teal mt-1">
             {isRtl 
               ? 'مراقبة فورية لأدق الحركات مع توثيق التاريخ واليوم والساعة والمثابرة مع خيارات إعادة التصفير.' 
               : 'Real-time auditing track. Records every single edit, purchase, attendance tick down to the second.'}
@@ -130,7 +130,7 @@ export default function LogsView({ role, lang, onRefresh }: LogsViewProps) {
         <button
           id="btn-trigger-reset-logs"
           onClick={() => setShowConfirmReset(true)}
-          className="flex items-center justify-center gap-2 px-5 py-3 bg-red-950/30 hover:bg-red-950/50 border border-red-500/30 text-red-200 text-xs font-black rounded-xl transition-all cursor-pointer"
+          className="flex items-center justify-center gap-2 px-5 min-h-[42px] py-2.5 bg-red-950/30 hover:bg-red-950/50 border border-red-500/30 text-red-200 text-xs font-black rounded-xl transition-all cursor-pointer shrink-0 w-full md:w-auto"
         >
           <Trash2 className="w-4 h-4 text-red-400" />
           <span>{isRtl ? 'إعادة تعيين وتصفير السجل' : 'Reset Ledger Logs'}</span>
@@ -138,32 +138,32 @@ export default function LogsView({ role, lang, onRefresh }: LogsViewProps) {
       </div>
 
       {/* METRICS ROW */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-slate-gray/30 p-5 rounded-2xl border border-muted-teal/10 flex items-center justify-between">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+        <div className="bg-slate-gray/30 p-4 sm:p-5 rounded-2xl border border-muted-teal/10 flex items-center justify-between">
           <div>
             <span className="text-[10px] text-muted-teal font-mono uppercase tracking-widest">{isRtl ? 'إجمالي الحركات المحفوظة' : 'Total Captured Logs'}</span>
-            <p className="text-2xl font-black text-white mt-1">{rawLogs.length}</p>
+            <p className="text-2xl font-black text-white mt-1 tabular-nums">{rawLogs.length}</p>
           </div>
-          <Database className="w-8 h-8 text-primary opacity-60" />
+          <Database className="w-7 h-7 sm:w-8 sm:h-8 text-primary opacity-60 shrink-0" />
         </div>
         
-        <div className="bg-slate-gray/30 p-5 rounded-2xl border border-muted-teal/10 flex items-center justify-between">
+        <div className="bg-slate-gray/30 p-4 sm:p-5 rounded-2xl border border-muted-teal/10 flex items-center justify-between">
           <div>
             <span className="text-[10px] text-muted-teal font-mono uppercase tracking-widest">{isRtl ? 'العمليات المطابقة للفرز' : 'Filtered Logs'}</span>
-            <p className="text-2xl font-black text-[#C4D600] mt-1">{filteredLogs.length}</p>
+            <p className="text-2xl font-black text-[#C4D600] mt-1 tabular-nums">{filteredLogs.length}</p>
           </div>
-          <Filter className="w-8 h-8 text-[#C4D600] opacity-60" />
+          <Filter className="w-7 h-7 sm:w-8 sm:h-8 text-[#C4D600] opacity-60 shrink-0" />
         </div>
 
-        <div className="bg-slate-gray/30 p-5 rounded-2xl border border-muted-teal/10 flex items-center justify-between">
+        <div className="bg-slate-gray/30 p-4 sm:p-5 rounded-2xl border border-muted-teal/10 flex items-center justify-between">
           <div>
             <span className="text-[10px] text-muted-teal font-mono uppercase tracking-widest">{isRtl ? 'تاريخ اليوم المعتمد' : 'Operational Date'}</span>
-            <p className="text-md font-black text-white mt-2 font-mono flex items-center gap-1.5">
-              <CalendarDays className="w-4 h-4 text-primary" />
+            <p className="text-sm sm:text-base font-black text-white mt-1.5 font-mono flex items-center gap-1.5 tabular-nums">
+              <CalendarDays className="w-4 h-4 text-primary shrink-0" />
               <span>{CURRENT_DATE_STR}</span>
             </p>
           </div>
-          <Clock className="w-8 h-8 text-muted-teal opacity-40" />
+          <Clock className="w-7 h-7 sm:w-8 sm:h-8 text-muted-teal opacity-40 shrink-0" />
         </div>
       </div>
 
@@ -174,16 +174,16 @@ export default function LogsView({ role, lang, onRefresh }: LogsViewProps) {
           <input
             id="fld-logs-search"
             type="text"
-            className="w-full pl-10 pr-4 py-3 bg-black/45 border border-muted-teal/25 rounded-xl text-xs"
+            className="w-full h-10 ps-10 pe-4 bg-black/45 border border-muted-teal/25 rounded-xl text-xs text-white focus:outline-none focus:border-primary"
             placeholder={isRtl ? 'ابحث عن عملية، مدرب، تاريخ...' : 'Search activity records...'}
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
           />
-          <Search className={`w-4 h-4 text-muted-teal absolute top-1/2 -translate-y-1/2 ${isRtl ? 'left-3' : 'left-3'}`} />
+          <Search className="w-4 h-4 text-muted-teal absolute top-1/2 -translate-y-1/2 start-3.5 pointer-events-none" />
         </div>
 
         {/* Category Horizontal Buttons */}
-        <div className="xl:col-span-3 flex flex-wrap items-center gap-1.5 overflow-x-auto pb-1">
+        <div className="xl:col-span-3 flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto pb-1.5">
           {categories.map(cat => {
             const isSelected = activeCategory === cat.id;
             return (
@@ -191,7 +191,7 @@ export default function LogsView({ role, lang, onRefresh }: LogsViewProps) {
                 id={`cat-log-filter-${cat.id}`}
                 key={cat.id}
                 onClick={() => setActiveCategory(cat.id)}
-                className={`px-3 py-2 text-[11px] font-bold rounded-xl border transition-all cursor-pointer whitespace-nowrap ${
+                className={`px-3 h-9 text-[11px] font-bold rounded-xl border transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   isSelected 
                     ? 'bg-primary border-primary text-black' 
                     : 'bg-black/15 border-muted-teal/10 text-muted-teal hover:border-primary/40 hover:text-white'
@@ -250,14 +250,14 @@ export default function LogsView({ role, lang, onRefresh }: LogsViewProps) {
 
       {/* CONFIRM RESET MODAL DIALOGUE */}
       {showConfirmReset && (
-        <div className="fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-50 animate-fade-in no-print">
-          <div className="w-full max-w-md bg-dark-charcoal border border-red-500/30 rounded-3xl p-6 shadow-2xl space-y-5">
+        <div className="fixed inset-0 bg-black/85 flex items-center justify-center p-3 sm:p-4 z-50 animate-fade-in no-print" dir={isRtl ? 'rtl' : 'ltr'}>
+          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto bg-dark-charcoal border border-red-500/30 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 sm:space-y-5">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-red-950/50 border border-red-500/50 rounded-2xl text-red-400">
-                <Trash2 className="w-6 h-6 animate-pulse" />
+              <div className="p-2.5 sm:p-3 bg-red-950/50 border border-red-500/50 rounded-2xl text-red-400 shrink-0">
+                <Trash2 className="w-5 h-5 sm:w-6 sm:h-6 animate-pulse" />
               </div>
               <div>
-                <h3 className="font-extrabold text-white text-base">
+                <h3 className="font-extrabold text-white text-sm sm:text-base">
                   {isRtl ? 'تأكيد تصفير السجل للعمليات' : 'Confirm Complete Logs Purge'}
                 </h3>
                 <p className="text-xs text-muted-teal mt-0.5">
@@ -266,26 +266,26 @@ export default function LogsView({ role, lang, onRefresh }: LogsViewProps) {
               </div>
             </div>
 
-            <p className="text-xs text-red-200 bg-red-950/10 p-4 border border-red-500/20 rounded-xl leading-relaxed">
+            <p className="text-xs text-red-200 bg-red-950/10 p-3.5 sm:p-4 border border-red-500/20 rounded-xl leading-relaxed">
               {isRtl 
                 ? 'عند الضغط على نعم، سيتم محو جميع حركات تسجيل الدخول والبيع والحضور وتحديث الإعدادات الرياضية السابقة نهائياً من قاعدة بيانات المتواجدين محلياً والبدء في سجل حركات فارغ جديد.' 
                 : 'All historic logs relating to member transactions, POS checkouts, security updates, and arrival stamp history will be fully erased from system ledger memory.'}
             </p>
 
-            <div className="flex items-center justify-end gap-2 pt-2">
+            <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5 pt-2">
               <button
                 id="btn-cancel-reset"
                 onClick={() => setShowConfirmReset(false)}
-                className="px-4 py-2 text-xs font-bold text-muted-teal hover:text-white transition-all cursor-pointer"
+                className="h-10 px-4 bg-slate-gray text-white text-xs font-bold rounded-xl hover:bg-slate-gray/80 transition-all cursor-pointer"
               >
                 {isRtl ? 'إلغاء وتراجع' : 'Close / Go Back'}
               </button>
               <button
                 id="btn-confirm-delete-logs"
                 onClick={handleResetLogs}
-                className="px-5 py-2.5 bg-red-600 text-white font-black uppercase text-xs rounded-xl shadow-lg hover:bg-red-700 transition-all cursor-pointer"
+                className="h-10 px-4 bg-red-600 text-white font-black uppercase text-xs rounded-xl shadow-lg hover:bg-red-700 transition-all cursor-pointer"
               >
-                {isRtl ? 'نعم، قم بتصفير السجل بالكامل' : 'Yes, reset all logs'}
+                {isRtl ? 'نعم، تصفير الكل' : 'Yes, reset all'}
               </button>
             </div>
           </div>

@@ -265,12 +265,12 @@ export default function GymReportsView({
     <div className="space-y-6 max-w-6xl mx-auto" dir={isRtl ? 'rtl' : 'ltr'}>
       
       {/* Premium Integrated Header Control Panel - No Print */}
-      <div className="bg-[#1e252b] border-2 border-primary/30 p-6 rounded-3xl space-y-5 no-print shadow-xl">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+      <div className="bg-[#1e252b] border-2 border-primary/30 p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-4 sm:space-y-5 no-print shadow-xl">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5">
           <div>
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-6 bg-primary rounded-full inline-block"></span>
-              <h2 className="text-xl font-black text-white uppercase tracking-wider">
+              <span className="w-2 sm:w-2.5 h-6 bg-primary rounded-full inline-block shrink-0"></span>
+              <h2 className="text-lg sm:text-xl font-black text-white uppercase tracking-wider">
                 {isRtl ? 'مركز تصفية وتقارير الاشتراكات' : 'Master Gym Reports Control Panel'}
               </h2>
             </div>
@@ -284,7 +284,7 @@ export default function GymReportsView({
           <button
             id="btn-print-master-reports"
             onClick={handlePrint}
-            className="flex items-center justify-center gap-2 px-6 py-3 bg-primary text-black font-black uppercase tracking-widest text-xs rounded-xl shadow-lg hover:scale-102 hover:opacity-95 transition-all cursor-pointer shrink-0"
+            className="flex items-center justify-center gap-2 px-5 min-h-[44px] py-2.5 bg-primary text-black font-black uppercase tracking-wider text-xs rounded-xl shadow-lg hover:opacity-95 transition-all cursor-pointer shrink-0 w-full lg:w-auto"
           >
             <Printer className="w-4 h-4 text-black stroke-[3]" />
             <span>{isRtl ? 'طباعة التقرير بالتاريخ المحدد 📄' : 'Print Selected Range 📄'}</span>
@@ -365,15 +365,15 @@ export default function GymReportsView({
             const startVals = parseDateString(filterStartDate);
             const endVals = parseDateString(filterEndDate);
             return (
-              <div className="flex flex-wrap items-center gap-5">
+              <div className="flex flex-wrap items-center gap-3 sm:gap-5">
                 {/* From Date Selectors */}
-                <div className="flex flex-col md:flex-row md:items-center gap-2">
+                <div className="flex flex-col md:flex-row md:items-center gap-1.5 sm:gap-2">
                   <span className="text-xs font-bold text-slate-300">{isRtl ? 'من تاريخ:' : 'From:'}</span>
-                  <div className="flex items-center gap-1.5 notranslate" translate="no" lang="en" dir="ltr">
+                  <div className="flex flex-wrap items-center gap-1.5 notranslate" translate="no" lang="en" dir="ltr">
                     <select
                       value={startVals.year}
                       onChange={(e) => handleDropdownChange('year', e.target.value, filterStartDate, setFilterStartDate)}
-                      className="bg-black/50 border-2 border-primary/25 text-white px-2.5 py-1.5 rounded-xl text-xs font-mono focus:outline-none focus:border-primary text-center cursor-pointer"
+                      className="h-9 bg-black/50 border-2 border-primary/25 text-white px-2.5 rounded-xl text-xs font-mono focus:outline-none focus:border-primary text-center cursor-pointer"
                     >
                       <option value="">YYYY</option>
                       {getYearsList().map(y => (
@@ -383,7 +383,7 @@ export default function GymReportsView({
                     <select
                       value={startVals.month}
                       onChange={(e) => handleDropdownChange('month', e.target.value, filterStartDate, setFilterStartDate)}
-                      className="bg-black/50 border-2 border-primary/25 text-white px-2.5 py-1.5 rounded-xl text-xs font-mono focus:outline-none focus:border-primary text-center cursor-pointer"
+                      className="h-9 bg-black/50 border-2 border-primary/25 text-white px-2.5 rounded-xl text-xs font-mono focus:outline-none focus:border-primary text-center cursor-pointer"
                     >
                       <option value="">MM</option>
                       {getMonthsList().map(m => (
@@ -393,7 +393,7 @@ export default function GymReportsView({
                     <select
                       value={startVals.day}
                       onChange={(e) => handleDropdownChange('day', e.target.value, filterStartDate, setFilterStartDate)}
-                      className="bg-black/50 border-2 border-primary/25 text-white px-2.5 py-1.5 rounded-xl text-xs font-mono focus:outline-none focus:border-primary text-center cursor-pointer"
+                      className="h-9 bg-black/50 border-2 border-primary/25 text-white px-2.5 rounded-xl text-xs font-mono focus:outline-none focus:border-primary text-center cursor-pointer"
                     >
                       <option value="">DD</option>
                       {getDaysList().map(d => (
@@ -403,7 +403,7 @@ export default function GymReportsView({
                     {filterStartDate && (
                       <button 
                         onClick={() => setFilterStartDate('')}
-                        className="text-[10px] text-red-400 hover:text-red-300 px-1 font-sans"
+                        className="text-xs text-red-400 hover:text-red-300 px-1.5 font-sans cursor-pointer"
                         title="Clear start date"
                       >
                         ✕
@@ -413,13 +413,13 @@ export default function GymReportsView({
                 </div>
 
                 {/* To Date Selectors */}
-                <div className="flex flex-col md:flex-row md:items-center gap-2">
+                <div className="flex flex-col md:flex-row md:items-center gap-1.5 sm:gap-2">
                   <span className="text-xs font-bold text-slate-300">{isRtl ? 'إلى تاريخ:' : 'To:'}</span>
-                  <div className="flex items-center gap-1.5 notranslate" translate="no" lang="en" dir="ltr">
+                  <div className="flex flex-wrap items-center gap-1.5 notranslate" translate="no" lang="en" dir="ltr">
                     <select
                       value={endVals.year}
                       onChange={(e) => handleDropdownChange('year', e.target.value, filterEndDate, setFilterEndDate)}
-                      className="bg-black/50 border-2 border-primary/25 text-white px-2.5 py-1.5 rounded-xl text-xs font-mono focus:outline-none focus:border-primary text-center cursor-pointer"
+                      className="h-9 bg-black/50 border-2 border-primary/25 text-white px-2.5 rounded-xl text-xs font-mono focus:outline-none focus:border-primary text-center cursor-pointer"
                     >
                       <option value="">YYYY</option>
                       {getYearsList().map(y => (
@@ -429,7 +429,7 @@ export default function GymReportsView({
                     <select
                       value={endVals.month}
                       onChange={(e) => handleDropdownChange('month', e.target.value, filterEndDate, setFilterEndDate)}
-                      className="bg-black/50 border-2 border-primary/25 text-white px-2.5 py-1.5 rounded-xl text-xs font-mono focus:outline-none focus:border-primary text-center cursor-pointer"
+                      className="h-9 bg-black/50 border-2 border-primary/25 text-white px-2.5 rounded-xl text-xs font-mono focus:outline-none focus:border-primary text-center cursor-pointer"
                     >
                       <option value="">MM</option>
                       {getMonthsList().map(m => (
@@ -439,7 +439,7 @@ export default function GymReportsView({
                     <select
                       value={endVals.day}
                       onChange={(e) => handleDropdownChange('day', e.target.value, filterEndDate, setFilterEndDate)}
-                      className="bg-black/50 border-2 border-primary/25 text-white px-2.5 py-1.5 rounded-xl text-xs font-mono focus:outline-none focus:border-primary text-center cursor-pointer"
+                      className="h-9 bg-black/50 border-2 border-primary/25 text-white px-2.5 rounded-xl text-xs font-mono focus:outline-none focus:border-primary text-center cursor-pointer"
                     >
                       <option value="">DD</option>
                       {getDaysList().map(d => (
@@ -449,7 +449,7 @@ export default function GymReportsView({
                     {filterEndDate && (
                       <button 
                         onClick={() => setFilterEndDate('')}
-                        className="text-[10px] text-red-400 hover:text-red-300 px-1 font-sans"
+                        className="text-xs text-red-400 hover:text-red-300 px-1.5 font-sans cursor-pointer"
                         title="Clear end date"
                       >
                         ✕
@@ -467,7 +467,7 @@ export default function GymReportsView({
           <span className="inline-block w-2 h-2 bg-primary rounded-full animate-pulse shrink-0"></span>
           <p className="font-semibold">
             {isRtl 
-              ? `الكشف المالي نشط حالياً ويعرض البيانات من تاريخ: [ ${filterStartDate || 'أول عملية registrada'} ] إلى تاريخ: [ ${filterEndDate || 'اليوم / غير محدد'} ]`
+              ? `الكشف المالي نشط حالياً ويعرض البيانات من تاريخ: [ ${filterStartDate || 'أول عملية مسجلة'} ] إلى تاريخ: [ ${filterEndDate || 'اليوم / غير محدد'} ]`
               : `Active Filter: Displaying all gym data from [ ${filterStartDate || "Beginning"} ] to [ ${filterEndDate || "Today / All Time"} ]`}
           </p>
         </div>
@@ -489,14 +489,14 @@ export default function GymReportsView({
       </div>
 
       {/* Printable Master Wrapper with identical UI colors and perfect borders */}
-      <div id="master-gym-printable-report" className="bg-[#192026] md:p-8 p-6 rounded-3xl border border-muted-teal/15 space-y-8 relative">
+      <div id="master-gym-printable-report" className="bg-[#192026] p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-muted-teal/15 space-y-6 sm:space-y-8 relative">
         
         {/* Print Brand Stamp */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-6 border-b-2 border-primary/30">
-          <div className="flex flex-col md:flex-row items-center gap-5 text-center md:text-left">
-            <GymLogo size={85} className="shrink-0 drop-shadow-[0_4px_12px_rgba(196,214,0,0.25)] border-2 border-primary/20 rounded-2xl p-1 bg-black/10 print-logo-img" />
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6 pb-5 sm:pb-6 border-b-2 border-primary/30">
+          <div className="flex flex-col md:flex-row items-center gap-4 sm:gap-5 text-center md:text-start">
+            <GymLogo size={76} className="shrink-0 drop-shadow-[0_4px_12px_rgba(196,214,0,0.25)] border-2 border-primary/20 rounded-2xl p-1 bg-black/10 print-logo-img" />
             <div>
-              <h1 className="text-3xl font-black text-white uppercase tracking-wider">{settings.appName || 'DEMO GYM'}</h1>
+              <h1 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-wider">{settings.appName || 'DEMO GYM'}</h1>
               <p className="text-xs text-primary font-mono tracking-widest mt-1 uppercase">
                 {settings.tagline || 'PREMIUM GYM EXECUTIVE APPLET'}
               </p>
@@ -737,7 +737,7 @@ export default function GymReportsView({
         </div>
 
         {/* PRINTABLE LEGAL DOCUMENT FOOTER SIGNATURE SEALS */}
-        <div className="pt-20 border-t border-dashed border-muted-teal/30 grid grid-cols-2 gap-10 mt-12 text-center text-xs text-muted-teal">
+        <div className="pt-10 sm:pt-20 border-t border-dashed border-muted-teal/30 grid grid-cols-1 sm:grid-cols-2 gap-8 sm:gap-10 mt-8 sm:mt-12 text-center text-xs text-muted-teal">
           <div>
             <p className="border-b border-muted-teal/40 pb-2 font-mono text-white font-bold">{isRtl ? 'المدير المالي المراجع' : 'In-House Financial Auditor'}</p>
             <p className="mt-2 font-extrabold">{isRtl ? 'مستند مالي إداري معتمد للجيم' : 'Verified Treasury Sign'}</p>

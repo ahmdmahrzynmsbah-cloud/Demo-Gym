@@ -206,8 +206,8 @@ export default function SessionsView({ role, lang, sessions, onRefresh }: Sessio
     onRefresh();
   };
 
-  // Build WhatsApp Message Link
-  const handleWhatsAppMessage = (phone: string, name: string) => {
+  // Build WhatsApp Message URL
+  const getWhatsAppUrl = (phone: string, name: string) => {
     let digits = phone.replace(/\D/g, '');
     if (digits.startsWith('01') && digits.length === 11) {
       digits = '20' + digits.substring(1);
@@ -216,8 +216,7 @@ export default function SessionsView({ role, lang, sessions, onRefresh }: Sessio
       ? `السلام عليكم يا كابتن ${name}. نود تذكيرك بعدد الحصص الرياضية المتبقية/المسجلة في حسابك لدينا.`
       : `Hello ${name}, we would like to update you on your registered training sessions.`;
     
-    const url = `https://wa.me/${digits}?text=${encodeURIComponent(txt)}`;
-    window.open(url, '_blank');
+    return `https://wa.me/${digits}?text=${encodeURIComponent(txt)}`;
   };
 
   // Filters logic
@@ -231,24 +230,24 @@ export default function SessionsView({ role, lang, sessions, onRefresh }: Sessio
   const aggregateTotalSessions = sessions.reduce((acc, curr) => acc + curr.sessionsCount, 0);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6" dir={isRtl ? 'rtl' : 'ltr'}>
       {/* Header and Add Action */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-slate-gray p-6 rounded-2xl border border-primary/10 shadow-lg">
+      <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4 bg-slate-gray p-4 sm:p-6 rounded-2xl border border-primary/10 shadow-lg">
         <div>
-          <h2 className="text-2xl font-black text-white tracking-wide font-mono flex items-center gap-3">
-            <Tag className="w-7 h-7 text-primary" />
+          <h2 className="text-lg sm:text-2xl font-black text-white tracking-wide flex items-center gap-2.5 sm:gap-3">
+            <Tag className="w-6 h-6 sm:w-7 sm:h-7 text-primary shrink-0" />
             {isRtl ? 'نظام تتبع وإدارة الحصص الرياضية' : 'Session Counter & Tracking System'}
           </h2>
-          <p className="text-sm text-muted-teal mt-1 font-mono">
+          <p className="text-xs sm:text-sm text-muted-teal mt-1">
             {isRtl 
-              ? 'إدارة الأعضاء ويسجلون بالحصص المنفردة وتخصيص أرصدتهم اليومية.' 
+              ? 'إدارة الأعضاء المسجلين بالحصص المنفردة وتخصيص أرصدتهم اليومية.' 
               : 'Keep track of members with customizable session counts and reminders.'}
           </p>
         </div>
 
         <button
           onClick={handleOpenAdd}
-          className="bg-primary text-black font-black hover:bg-opacity-90 px-5 py-3 rounded-xl transition duration-250 flex items-center gap-2 text-sm shadow-md font-sans"
+          className="bg-primary text-black font-black hover:opacity-90 px-5 py-3 rounded-xl transition flex items-center justify-center gap-2 text-xs sm:text-sm shadow-md cursor-pointer shrink-0 min-h-[44px]"
         >
           <Plus className="w-5 h-5 stroke-[3]" />
           {isRtl ? 'إضافة عضو حصص جديد' : 'New Session Entry'}
@@ -256,36 +255,36 @@ export default function SessionsView({ role, lang, sessions, onRefresh }: Sessio
       </div>
 
       {/* Aggregate metrics for casuals */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-[#2D3740] p-6 rounded-2xl border border-[#3E4E5B] shadow-sm">
-          <p className="text-xs text-muted-teal uppercase font-mono tracking-wider">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
+        <div className="bg-[#2D3740] p-4 sm:p-6 rounded-2xl border border-[#3E4E5B] shadow-sm">
+          <p className="text-[11px] sm:text-xs text-muted-teal uppercase tracking-wider">
             {isRtl ? 'إجمالي المقيدين بالحصص' : 'Total Session Members'}
           </p>
           <div className="flex justify-between items-center mt-2">
-            <h3 className="text-3xl font-black text-white font-mono">{sessions.length}</h3>
-            <Users className="w-8 h-8 text-primary opacity-40" />
+            <h3 className="text-2xl sm:text-3xl font-black text-white tabular-nums">{sessions.length}</h3>
+            <Users className="w-6 h-6 sm:w-8 sm:h-8 text-primary opacity-40 shrink-0" />
           </div>
         </div>
 
-        <div className="bg-[#2D3740] p-6 rounded-2xl border border-[#3E4E5B] shadow-sm">
-          <p className="text-xs text-muted-teal uppercase font-mono tracking-wider">
+        <div className="bg-[#2D3740] p-4 sm:p-6 rounded-2xl border border-[#3E4E5B] shadow-sm">
+          <p className="text-[11px] sm:text-xs text-muted-teal uppercase tracking-wider">
             {isRtl ? 'إجمالي الحصص المسجلة' : 'Aggregated Session Pool'}
           </p>
           <div className="flex justify-between items-center mt-2">
-            <h3 className="text-3xl font-black text-white font-mono">{aggregateTotalSessions}</h3>
-            <Coins className="w-8 h-8 text-primary opacity-40" />
+            <h3 className="text-2xl sm:text-3xl font-black text-white tabular-nums">{aggregateTotalSessions}</h3>
+            <Coins className="w-6 h-6 sm:w-8 sm:h-8 text-primary opacity-40 shrink-0" />
           </div>
         </div>
 
-        <div className="bg-[#2D3740] p-6 rounded-2xl border border-[#3E4E5B] shadow-sm">
-          <p className="text-xs text-muted-teal uppercase font-mono tracking-wider">
-            {isRtl ? 'المشتركون اليوم' : 'Active Trackers'}
+        <div className="col-span-2 md:col-span-1 bg-[#2D3740] p-4 sm:p-6 rounded-2xl border border-[#3E4E5B] shadow-sm">
+          <p className="text-[11px] sm:text-xs text-muted-teal uppercase tracking-wider">
+            {isRtl ? 'المشتركون ذوو الرصيد' : 'Active Trackers'}
           </p>
           <div className="flex justify-between items-center mt-2">
-            <h3 className="text-3xl font-black text-white font-mono">
+            <h3 className="text-2xl sm:text-3xl font-black text-white tabular-nums">
               {sessions.filter(s => s.sessionsCount > 0).length}
             </h3>
-            <div className="text-xs bg-primary/15 text-primary border border-primary/30 px-2 py-1 rounded-lg font-mono">
+            <div className="text-xs bg-primary/15 text-primary border border-primary/30 px-2.5 py-1 rounded-lg font-bold">
               {isRtl ? 'أرصدة متبقية' : 'With Sessions'}
             </div>
           </div>
@@ -293,50 +292,50 @@ export default function SessionsView({ role, lang, sessions, onRefresh }: Sessio
       </div>
 
       {/* Search and Filter Panel */}
-      <div className="flex flex-col md:flex-row gap-4 bg-slate-gray p-4 rounded-xl border border-primary/5 shadow-inner">
+      <div className="flex flex-col md:flex-row gap-3 sm:gap-4 bg-slate-gray p-3 sm:p-4 rounded-xl border border-primary/5 shadow-inner">
         <div className="flex-1 relative">
-          <Search className="absolute top-1/2 left-3 -translate-y-1/2 w-5 h-5 text-muted-teal" />
+          <Search className="absolute top-1/2 start-3.5 -translate-y-1/2 w-4 h-4 text-muted-teal pointer-events-none" />
           <input
             type="text"
-            className="w-full bg-[#1e252b] border border-[#3E4E5B] text-white focus:outline-none focus:border-primary px-10 py-3 rounded-lg text-sm placeholder:text-[#536575] font-sans"
+            className="w-full h-10 bg-[#1e252b] border border-[#3E4E5B] text-white focus:outline-none focus:border-primary ps-10 pe-4 rounded-xl text-sm placeholder:text-[#536575]"
             placeholder={isRtl ? 'ابحث باسم عضو الحصة أو رقم الهاتف...' : 'Search by name or mobile...'}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
 
-        <div className="flex gap-2">
+        <div className="grid grid-cols-3 sm:flex gap-2">
           <button
             onClick={() => setGenderFilter('all')}
-            className={`px-4 py-2.5 rounded-lg text-xs font-mono border ${
+            className={`h-10 px-3 sm:px-4 rounded-xl text-xs font-bold border cursor-pointer whitespace-nowrap ${
               genderFilter === 'all'
                 ? 'bg-primary border-primary text-black font-black'
                 : 'bg-[#1e252b] border-[#3E4E5B] text-muted-teal hover:text-white'
             }`}
           >
-            {isRtl ? 'الكل' : 'All Sections'}
+            {isRtl ? 'الكل' : 'All'}
           </button>
           
           <button
             onClick={() => setGenderFilter('male')}
-            className={`px-4 py-2.5 rounded-lg text-xs font-mono border ${
+            className={`h-10 px-3 sm:px-4 rounded-xl text-xs font-bold border cursor-pointer whitespace-nowrap ${
               genderFilter === 'male'
                 ? 'bg-primary border-primary text-black font-black'
                 : 'bg-[#1e252b] border-[#3E4E5B] text-muted-teal hover:text-white'
             }`}
           >
-            {isRtl ? 'قسم الرجال' : 'Boys'}
+            {isRtl ? 'الرجال' : 'Boys'}
           </button>
 
           <button
             onClick={() => setGenderFilter('female')}
-            className={`px-4 py-2.5 rounded-lg text-xs font-mono border ${
+            className={`h-10 px-3 sm:px-4 rounded-xl text-xs font-bold border cursor-pointer whitespace-nowrap ${
               genderFilter === 'female'
                 ? 'bg-primary border-primary text-black font-black'
                 : 'bg-[#1e252b] border-[#3E4E5B] text-muted-teal hover:text-white'
             }`}
           >
-            {isRtl ? 'قسم السيدات' : 'Girls'}
+            {isRtl ? 'السيدات' : 'Girls'}
           </button>
         </div>
       </div>
@@ -455,13 +454,15 @@ export default function SessionsView({ role, lang, sessions, onRefresh }: Sessio
                 </div>
 
                 {ticket.phone && (
-                  <button
-                    onClick={() => handleWhatsAppMessage(ticket.phone, ticket.fullName)}
-                    className="w-full bg-[#25D366]/10 hover:bg-[#25D366]/20 border border-[#25D366]/30 text-[#25D366] font-bold py-2 px-3 rounded-lg text-xs transition duration-200 flex items-center justify-center gap-2 font-mono"
+                  <a
+                    href={getWhatsAppUrl(ticket.phone, ticket.fullName)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full h-10 bg-[#25D366]/10 hover:bg-[#25D366]/20 border border-[#25D366]/30 text-[#25D366] font-bold px-3 rounded-xl text-xs transition duration-200 flex items-center justify-center gap-2"
                   >
                     <MessageCircle className="w-4 h-4" />
                     {isRtl ? 'مراسلة العميل (واتساب)' : 'Send WhatsApp Message'}
-                  </button>
+                  </a>
                 )}
               </div>
             </div>
@@ -471,211 +472,220 @@ export default function SessionsView({ role, lang, sessions, onRefresh }: Sessio
 
       {/* Add / Edit Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-[#2D3740] rounded-2xl border border-primary/20 max-w-sm w-full p-4 shadow-2xl relative max-h-[95vh] overflow-y-auto">
-            <button
-               onClick={() => setShowAddModal(false)}
-               className="absolute top-4.5 right-4 text-muted-teal hover:text-white"
-            >
-               <X className="w-5 h-5" />
-            </button>
+        <div
+          className="fixed inset-0 bg-black/80 flex items-center justify-center p-3 sm:p-4 z-50"
+          dir={isRtl ? 'rtl' : 'ltr'}
+          onClick={() => setShowAddModal(false)}
+        >
+          <div
+            className="bg-[#212a32] rounded-2xl border border-muted-teal/25 max-w-lg w-full shadow-2xl flex flex-col max-h-[90dvh] overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Sticky Header */}
+            <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-muted-teal/15 bg-[#1a2229] shrink-0">
+              <h3 className="text-base font-bold text-white">
+                {editingSession 
+                  ? (isRtl ? 'تعديل بيانات عضو الحصص' : 'Edit Session Tracker') 
+                  : (isRtl ? 'تسجيل عضو حصص منفردة جديد' : 'New Drop-In Member')}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="p-1.5 text-muted-teal hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+                aria-label={isRtl ? 'إغلاق' : 'Close'}
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
 
-            <h3 className="text-base font-black text-white tracking-wide font-sans mb-2.5">
-              {editingSession 
-                ? (isRtl ? 'تعديل بيانات عضو الحصص' : 'Edit Session Tracker') 
-                : (isRtl ? 'تسجيل عضو حصص منفردة جديد' : 'New Drop-In Member')}
-            </h3>
+            <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+              {/* Scrollable Body */}
+              <div className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1">
+                {/* Row 1: Full Name and Phone */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs text-muted-teal mb-1.5 font-semibold">
+                      {isRtl ? 'الاسم بالكامل *' : 'Full Name *'}
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      className="w-full h-10 bg-[#151c22] border border-muted-teal/25 text-white focus:outline-none focus:border-primary px-3.5 rounded-xl text-sm"
+                      placeholder={isRtl ? 'مثال: أحمد' : 'e.g. Mahmoud'}
+                      value={formData.fullName}
+                      onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                    />
+                  </div>
 
-            <form onSubmit={handleSubmit} className="space-y-2.5">
-              {/* Row 1: Full Name and Phone side-by-side */}
-              <div className="grid grid-cols-2 gap-2">
-                {/* Full Name */}
-                <div>
-                  <label className="block text-[10px] font-mono uppercase text-muted-teal mb-0.5 font-bold">
-                    {isRtl ? 'الاسم بالكامل *' : 'Full Name *'}
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    className="w-full bg-[#1e252b] border border-[#3E4E5B] text-white focus:outline-none focus:border-primary px-2.5 py-1 rounded-lg text-xs font-sans"
-                    placeholder={isRtl ? 'مثال: أحمد' : 'e.g. Mahmoud'}
-                    value={formData.fullName}
-                    onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                  />
-                </div>
-
-                {/* Phone */}
-                <div>
-                  <label className="block text-[10px] font-mono uppercase text-muted-teal mb-0.5 font-bold">
-                    {isRtl ? 'رقم الهاتف' : 'Phone Number'}
-                  </label>
-                  <input
-                    type="text"
-                    className="w-full bg-[#1e252b] border border-[#3E4E5B] text-white focus:outline-none focus:border-primary px-2.5 py-1 rounded-lg text-xs font-mono text-left"
-                    placeholder="01xxxxxxxxx"
-                    value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  />
-                </div>
-              </div>
-
-              {/* Row 2: Type of Session and Gym Section side-by-side */}
-              <div className="grid grid-cols-2 gap-3">
-                {/* Type of casual session (Kids / Adults) */}
-                <div>
-                  <label className="block text-[10px] font-mono uppercase text-[#C4D600] mb-1.5 font-bold">
-                    {isRtl ? 'نوع الحصة الرياضية' : 'Session Ticket Type'}
-                  </label>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => handleSessionTypeChange('adult')}
-                      className={`py-1.5 px-2 rounded-lg text-[11px] font-bold border transition text-center cursor-pointer ${
-                        formData.sessionType === 'adult'
-                          ? 'bg-primary border-primary text-black font-black'
-                          : 'bg-[#1e252b] border-[#3E4E5B] text-muted-teal hover:text-white font-normal'
-                      }`}
-                    >
-                      {isRtl ? 'بالغين' : 'Adults'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSessionTypeChange('kids')}
-                      className={`py-1.5 px-2 rounded-lg text-[11px] font-bold border transition text-center cursor-pointer ${
-                        formData.sessionType === 'kids'
-                          ? 'bg-primary border-primary text-black font-black'
-                          : 'bg-[#1e252b] border-[#3E4E5B] text-muted-teal hover:text-white font-normal'
-                      }`}
-                    >
-                      {isRtl ? 'أطفال' : 'Kids'}
-                    </button>
+                  <div>
+                    <label className="block text-xs text-muted-teal mb-1.5 font-semibold">
+                      {isRtl ? 'رقم الهاتف' : 'Phone Number'}
+                    </label>
+                    <input
+                      type="tel"
+                      dir="ltr"
+                      className="w-full h-10 bg-[#151c22] border border-muted-teal/25 text-white focus:outline-none focus:border-primary px-3.5 rounded-xl text-sm text-center tabular-nums"
+                      placeholder="01xxxxxxxxx"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    />
                   </div>
                 </div>
 
-                {/* Gym Section (Men / Women) */}
-                <div>
-                  <label className="block text-[10px] font-mono uppercase text-muted-teal mb-1.5 font-bold">
-                    {isRtl ? 'القسم / الصالة' : 'Section'}
-                  </label>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setFormData({ ...formData, genderSection: 'male' })}
-                      className={`py-1.5 px-2 rounded-lg text-[11px] font-bold border transition text-center cursor-pointer ${
-                        formData.genderSection === 'male'
-                          ? 'border-blue-400 text-white bg-blue-500/15 font-bold shadow-sm'
-                          : 'bg-[#1e252b] border-[#3E4E5B] text-muted-teal hover:text-white font-normal'
-                      }`}
-                    >
-                      {isRtl ? 'رجال' : 'Men'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setFormData({ ...formData, genderSection: 'female' })}
-                      className={`py-1.5 px-2 rounded-lg text-[11px] font-bold border transition text-center cursor-pointer ${
-                        formData.genderSection === 'female'
-                          ? 'border-pink-400 text-white bg-pink-500/15 font-bold shadow-sm'
-                          : 'bg-[#1e252b] border-[#3E4E5B] text-muted-teal hover:text-white font-normal'
-                      }`}
-                    >
-                      {isRtl ? 'نساء' : 'Women'}
-                    </button>
+                {/* Row 2: Type of Session and Gym Section */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs text-muted-teal mb-1.5 font-semibold">
+                      {isRtl ? 'نوع الحصة الرياضية' : 'Session Ticket Type'}
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleSessionTypeChange('adult')}
+                        className={`h-10 rounded-xl text-xs font-bold border transition text-center cursor-pointer ${
+                          formData.sessionType === 'adult'
+                            ? 'bg-primary/15 border-primary text-primary'
+                            : 'bg-[#151c22] border-muted-teal/20 text-light-gray hover:border-muted-teal/40'
+                        }`}
+                      >
+                        {isRtl ? 'بالغين' : 'Adults'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleSessionTypeChange('kids')}
+                        className={`h-10 rounded-xl text-xs font-bold border transition text-center cursor-pointer ${
+                          formData.sessionType === 'kids'
+                            ? 'bg-primary/15 border-primary text-primary'
+                            : 'bg-[#151c22] border-muted-teal/20 text-light-gray hover:border-muted-teal/40'
+                        }`}
+                      >
+                        {isRtl ? 'أطفال' : 'Kids'}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs text-muted-teal mb-1.5 font-semibold">
+                      {isRtl ? 'القسم / الصالة' : 'Section'}
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setFormData({ ...formData, genderSection: 'male' })}
+                        className={`h-10 rounded-xl text-xs font-bold border transition text-center cursor-pointer ${
+                          formData.genderSection === 'male'
+                            ? 'border-blue-400 text-blue-200 bg-blue-500/15'
+                            : 'bg-[#151c22] border-muted-teal/20 text-light-gray hover:border-muted-teal/40'
+                        }`}
+                      >
+                        {isRtl ? 'رجال' : 'Men'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setFormData({ ...formData, genderSection: 'female' })}
+                        className={`h-10 rounded-xl text-xs font-bold border transition text-center cursor-pointer ${
+                          formData.genderSection === 'female'
+                            ? 'border-pink-400 text-pink-200 bg-pink-500/15'
+                            : 'bg-[#151c22] border-muted-teal/20 text-light-gray hover:border-muted-teal/40'
+                        }`}
+                      >
+                        {isRtl ? 'نساء' : 'Women'}
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              {/* Row 3: Sessions count and Price side-by-side */}
-              <div className="grid grid-cols-2 gap-3">
-                {/* Sessions initial count */}
-                <div>
-                  <label className="block text-[10px] font-mono uppercase text-muted-teal mb-1 font-bold">
-                    {isRtl ? 'عدد الحصص المقيدة' : 'Sessions'}
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    required
-                    translate="no"
-                    dir="ltr"
-                    className="w-full bg-[#1e252b] border border-[#3E4E5B] text-white focus:outline-none focus:border-primary px-3 py-1.5 rounded-lg text-xs font-mono text-center notranslate dir-ltr"
-                    value={formData.sessionsCount}
-                    onChange={(e) => handleSessionsCountChange(e.target.value === '' ? '' : parseInt(e.target.value) || 0)}
-                    onFocus={(e) => e.target.select()}
-                  />
-                </div>
+                {/* Row 3: Sessions count and Price */}
+                <div className="grid grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs text-muted-teal mb-1.5 font-semibold">
+                      {isRtl ? 'عدد الحصص' : 'Sessions'}
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      required
+                      translate="no"
+                      dir="ltr"
+                      className="w-full h-10 bg-[#151c22] border border-muted-teal/25 text-white focus:outline-none focus:border-primary px-3 rounded-xl text-sm text-center tabular-nums"
+                      value={formData.sessionsCount}
+                      onChange={(e) => handleSessionsCountChange(e.target.value === '' ? '' : parseInt(e.target.value) || 0)}
+                      onFocus={(e) => e.target.select()}
+                    />
+                  </div>
 
-                {/* Price (Editable only by Admin, Visible to Trainers as Read-Only) */}
-                <div>
-                  <label className="block text-[10px] font-mono uppercase text-muted-teal mb-1 font-bold">
-                    {isRtl ? 'سعر الحصص / الباقة' : 'Price'}
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    disabled={!isAdmin}
-                    required
-                    translate="no"
-                    dir="ltr"
-                    className={`w-full bg-[#1e252b] border border-[#3E4E5B] text-white focus:outline-none focus:border-primary px-3 py-1.5 rounded-lg text-xs font-mono text-center notranslate dir-ltr ${
-                      !isAdmin ? 'opacity-55 cursor-not-allowed bg-black/35 text-slate-400' : ''
-                    }`}
-                    placeholder="0"
-                    value={formData.price}
-                    onChange={(e) => setFormData({ ...formData, price: e.target.value === '' ? '' : Number(e.target.value) || 0 })}
-                    onFocus={(e) => e.target.select()}
-                  />
-                </div>
-              </div>
-
-              {/* Row 4: Tightly integrated quick session presets */}
-              <div className="flex items-center justify-between bg-black/15 p-1 px-2 rounded-lg border border-[#3E4E5B]/50">
-                <span className="text-[10px] font-mono uppercase text-muted-teal font-bold">
-                  {isRtl ? 'تحديد سريع للحصص:' : 'Quick Sessions:'}
-                </span>
-                <div className="flex gap-1">
-                  {[1, 2, 5, 10].map(count => (
-                    <button
-                      key={count}
-                      type="button"
-                      onClick={() => handleSessionsCountChange(count)}
-                      className={`px-2 py-0.5 text-[10px] font-bold rounded border tracking-wide transition duration-150 ${
-                        formData.sessionsCount === count
-                          ? 'bg-primary border-primary text-black font-black'
-                          : 'bg-black/30 border-[#3E4E5B] text-muted-teal hover:text-white'
+                  <div>
+                    <label className="block text-xs text-muted-teal mb-1.5 font-semibold">
+                      {isRtl ? 'السعر (ج.م)' : 'Price (EGP)'}
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      disabled={!isAdmin}
+                      required
+                      translate="no"
+                      dir="ltr"
+                      className={`w-full h-10 bg-[#151c22] border border-muted-teal/25 text-white focus:outline-none focus:border-primary px-3 rounded-xl text-sm text-center tabular-nums ${
+                        !isAdmin ? 'opacity-50 cursor-not-allowed' : ''
                       }`}
-                    >
-                      {count}
-                    </button>
-                  ))}
+                      placeholder="0"
+                      value={formData.price}
+                      onChange={(e) => setFormData({ ...formData, price: e.target.value === '' ? '' : Number(e.target.value) || 0 })}
+                      onFocus={(e) => e.target.select()}
+                    />
+                  </div>
+                </div>
+
+                {/* Row 4: Quick session presets */}
+                <div className="flex flex-wrap items-center justify-between gap-2 bg-[#151c22] p-2.5 px-3 rounded-xl border border-muted-teal/15">
+                  <span className="text-xs text-muted-teal font-semibold">
+                    {isRtl ? 'تحديد سريع:' : 'Quick select:'}
+                  </span>
+                  <div className="flex gap-1.5">
+                    {[1, 2, 5, 10].map(count => (
+                      <button
+                        key={count}
+                        type="button"
+                        onClick={() => handleSessionsCountChange(count)}
+                        className={`h-8 min-w-[36px] px-2.5 text-xs font-bold rounded-lg border transition cursor-pointer tabular-nums ${
+                          formData.sessionsCount === count
+                            ? 'bg-primary border-primary text-black'
+                            : 'bg-black/30 border-muted-teal/20 text-light-gray hover:text-white'
+                        }`}
+                      >
+                        {count}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Row 5: Notes */}
+                <div>
+                  <label className="block text-xs text-muted-teal mb-1.5 font-semibold">
+                    {isRtl ? 'ملاحظات إضافية' : 'Notes'}
+                  </label>
+                  <input
+                    type="text"
+                    className="w-full h-10 bg-[#151c22] border border-muted-teal/25 text-white focus:outline-none focus:border-primary px-3.5 rounded-xl text-sm"
+                    placeholder={isRtl ? 'تاريخ الدفع أو ملاحظة...' : 'Optional notes...'}
+                    value={formData.notes}
+                    onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                  />
                 </div>
               </div>
 
-              {/* Row 5: Notes (Sleek single-line input field) */}
-              <div>
-                <label className="block text-[10px] font-mono uppercase text-muted-teal mb-0.5 font-bold">
-                  {isRtl ? 'ملاحظات وتفاصيل إضافية' : 'Custom Notes / Details'}
-                </label>
-                <input
-                  type="text"
-                  className="w-full bg-[#1e252b] border border-[#3E4E5B] text-white focus:outline-none focus:border-primary px-2.5 py-1.5 rounded-lg text-xs font-sans"
-                  placeholder={isRtl ? 'تاريخ الدفع، مواعيد معينة أو إيصالات...' : 'Optional metadata notes...'}
-                  value={formData.notes}
-                  onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                />
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex justify-end gap-2 pt-1 border-t border-[#3E4E5B]/40">
+              {/* Sticky Footer */}
+              <div className="flex items-center justify-end gap-2.5 px-5 sm:px-6 py-4 border-t border-muted-teal/15 bg-[#1a2229] shrink-0">
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-3.5 py-1.5 text-xs text-gray-400 hover:text-white transition duration-150"
+                  className="h-10 px-5 bg-slate-gray hover:bg-slate-gray/80 text-white font-bold text-xs rounded-xl transition cursor-pointer"
                 >
                   {isRtl ? 'إلغاء' : 'Cancel'}
                 </button>
                 <button
                   type="submit"
-                  className="bg-primary text-black font-black px-4 py-1.5 rounded-lg text-xs hover:bg-opacity-90 transition duration-150"
+                  className="h-10 px-6 bg-primary text-black font-bold text-xs rounded-xl hover:opacity-90 transition cursor-pointer"
                 >
                   {isRtl ? 'حفظ البيانات' : 'Save'}
                 </button>
@@ -687,28 +697,28 @@ export default function SessionsView({ role, lang, sessions, onRefresh }: Sessio
 
       {/* Delete Confirmation Modal */}
       {ticketToDelete && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-[#2D3740] rounded-2xl border border-rose-500/30 max-w-md w-full p-6 shadow-2xl relative">
-            <h3 className="text-xl font-black text-rose-400 tracking-wide font-sans mb-2">
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50" dir={isRtl ? 'rtl' : 'ltr'}>
+          <div className="bg-[#2D3740] rounded-2xl border border-rose-500/30 max-w-md w-full p-5 sm:p-6 shadow-2xl relative">
+            <h3 className="text-base sm:text-xl font-black text-rose-400 tracking-wide mb-2">
               {isRtl ? 'حذف بطاقة حصص العضو؟' : 'Confirm Delete?'}
             </h3>
             
-            <p className="text-sm text-gray-300 mb-6 font-sans">
+            <p className="text-sm text-gray-300 mb-5 leading-relaxed">
               {isRtl 
                 ? `هل أنت متأكد تماماً من حذف العضو "${ticketToDelete.fullName}" وإلغاء رصيد حصصه بالكامل من السجلات؟ لا يمكن التراجع عن هذا الإجراء.` 
                 : `Are you sure you want to completely erase the session card of "${ticketToDelete.fullName}"? All session logs will be permanently deleted.`}
             </p>
 
-            <div className="flex justify-end gap-3 font-sans">
+            <div className="grid grid-cols-2 sm:flex sm:justify-end gap-2.5">
               <button
                 onClick={() => setTicketToDelete(null)}
-                className="px-4 py-2 text-sm text-gray-400 hover:text-white"
+                className="h-10 px-4 bg-slate-gray text-white font-bold text-xs rounded-xl cursor-pointer"
               >
                 {isRtl ? 'إلغاء' : 'Cancel'}
               </button>
               <button
                 onClick={confirmDelete}
-                className="bg-red-500 hover:bg-red-600 text-white font-bold px-4 py-2 rounded-lg text-sm"
+                className="h-10 bg-red-500 hover:bg-red-600 text-white font-bold px-4 rounded-xl text-xs cursor-pointer"
               >
                 {isRtl ? 'حذف الآن' : 'Delete'}
               </button>

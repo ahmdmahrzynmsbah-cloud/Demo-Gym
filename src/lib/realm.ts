@@ -981,7 +981,7 @@ class LocalRealmDB {
     );
   }
 
-  setMemberAttendance(memberId: string, date: string, status: 'present' | 'absent') {
+  setMemberAttendance(memberId: string, date: string, status: 'present' | 'absent', checkInTime?: string) {
     const members = this.getMembers();
     const mIdx = members.findIndex(m => m.id === memberId);
     let targetName = "Member";
@@ -1007,6 +1007,9 @@ class LocalRealmDB {
     let attendanceList = this.getAttendance();
     const existingIdx = attendanceList.findIndex(a => a.targetId === memberId && a.date === date && a.targetType === 'member');
 
+    const now = new Date();
+    const liveTime = checkInTime || `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
     if (status === 'present') {
       if (existingIdx === -1) {
         const targetMem = members.find(m => m.id === memberId);
@@ -1018,7 +1021,7 @@ class LocalRealmDB {
           targetType: 'member',
           targetName: name,
           date: date,
-          checkInTime: "09:00",
+          checkInTime: liveTime,
           genderSection: gender
         };
         attendanceList.push(record);
@@ -1035,10 +1038,37 @@ class LocalRealmDB {
     this.setCollection('gym_attendance', attendanceList);
 
     this.addLog(
-      `تعديل يدوي لدفتر الحضور والغياب: العضو "${targetName}" تم تحديده بـ (${status === 'present' ? 'حاضر' : 'غائب'}) لتاريخ ${date}.`,
-      `Manual attendance entry adjustment: "${targetName}" set to ${status} for date ${date}.`,
+      `تسجيل حضور وغياب: العضو "${targetName}" تم تحديده (${status === 'present' ? 'حاضر' : 'غائب'}) بتاريخ ${date}.`,
+      `Attendance updated: "${targetName}" marked ${status} for ${date}.`,
       'attendance'
     );
+  }
+
+  markMembersAbsent(memberIds: string[], date: string) {
+    if (memberIds.length === 0) return 0;
+    const members = this.getMembers();
+    const idSet = new Set(memberIds);
+    let updatedCount = 0;
+
+    members.forEach(mem => {
+      if (idSet.has(mem.id) && !mem.history.attendedDates.includes(date)) {
+        if (!mem.history.missedDates.includes(date)) {
+          mem.history.missedDates.push(date);
+          updatedCount++;
+          syncDocToFirestore('gym_members', mem.id, mem);
+        }
+      }
+    });
+
+    if (updatedCount > 0) {
+      this.setCollection('gym_members', members);
+      this.addLog(
+        `تسجيل غياب جماعي لعدد (${updatedCount}) من الأعضاء غير المسجلين بتاريخ ${date}.`,
+        `Bulk absence recorded for ${updatedCount} unchecked members on ${date}.`,
+        'attendance'
+      );
+    }
+    return updatedCount;
   }
   
   updateAttendanceCheckOut(id: string, checkOutTime: string) {

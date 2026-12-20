@@ -51,8 +51,11 @@ import {
   Sparkles,
   Check,
   Megaphone,
-  RefreshCw
- , Menu } from 'lucide-react';
+  RefreshCw,
+  Menu,
+  X,
+  ScanBarcode
+} from 'lucide-react';
 
 export default function App() {
   const [lang, setLang] = useState<'ar' | 'en'>('ar'); // Default to Arabic as requested!
@@ -307,8 +310,8 @@ export default function App() {
     { id: 'sessions', label: t.navSessions, icon: Tag, roles: ['admin', 'male-trainer', 'female-trainer'] },
     { id: 'trainers', label: isRtl ? 'إدارة الكباتن والرواتب' : 'Staff Salaries', icon: User, roles: ['admin', 'male-trainer', 'female-trainer'] },
     { id: 'schedules', label: t.navSchedules, icon: Clock, roles: ['admin', 'male-trainer', 'female-trainer'] },
-    { id: 'attendance', label: isRtl ? 'تسجيل حضور الأعضاء' : 'Members Attendance', icon: CalendarCheck, roles: ['admin', 'male-trainer', 'female-trainer'] },
-    { id: 'trainer-attendance', label: isRtl ? 'تسجيل حضور المدربين' : 'Coaches Attendance', icon: UserCheck, roles: ['admin', 'male-trainer', 'female-trainer'] },
+    { id: 'attendance', label: isRtl ? 'حضور الأعضاء بالباركود' : 'Member Attendance', icon: CalendarCheck, roles: ['admin', 'male-trainer', 'female-trainer'] },
+    { id: 'trainer-attendance', label: isRtl ? 'حضور المدربين بالباركود' : 'Coach Attendance', icon: UserCheck, roles: ['admin', 'male-trainer', 'female-trainer'] },
     { id: 'inventory', label: t.navInventory, icon: ShoppingBag, roles: ['admin', 'male-trainer', 'female-trainer'] },
     { id: 'equipment', label: t.navMaintenance, icon: Hammer, roles: ['admin'] },
     { id: 'reports', label: isRtl ? 'تقارير الجيم الشاملة' : 'Gym Reports Dashboard', icon: FileSpreadsheet, roles: ['admin'] },
@@ -339,11 +342,11 @@ export default function App() {
           
           
 
-          <div className="w-full max-w-md bg-[#161c24]/90 border border-muted-teal/20 rounded-3xl p-8 backdrop-blur-md shadow-2xl relative z-10">
-            <div className="flex flex-col items-center text-center mb-6">
-              <GymLogo size={140} className="mb-3 hover:scale-105 transition-all" />
-              <h1 className="text-3xl font-black text-white uppercase tracking-widest mt-2">{currentAppName}</h1>
-              <p className="text-xs text-primary mt-2.5 uppercase font-mono tracking-widest bg-[#C4D600]/10 px-4 py-1.5 rounded-full border border-[#C4D600]/25">{currentTagline}</p>
+          <div className="w-full max-w-md bg-[#161c24]/90 border border-muted-teal/20 rounded-3xl p-5 sm:p-8 backdrop-blur-md shadow-2xl relative z-10">
+            <div className="flex flex-col items-center text-center mb-5 sm:mb-6">
+              <GymLogo size={110} className="mb-2 sm:mb-3 sm:w-[140px] sm:h-[140px] hover:scale-105 transition-all" />
+              <h1 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-widest mt-1.5">{currentAppName}</h1>
+              <p className="text-[11px] sm:text-xs text-primary mt-2 uppercase font-mono tracking-widest bg-[#C4D600]/10 px-3.5 py-1 rounded-full border border-[#C4D600]/25">{currentTagline}</p>
             </div>
 
             <form onSubmit={handleLoginSubmit} className="space-y-4">
@@ -411,46 +414,61 @@ export default function App() {
         <div className="flex-1 flex flex-col md:flex-row bg-[#131922] text-light-gray overflow-hidden transition-all duration-300 min-h-0 relative">
             
             {/* MOBILE TOP BAR */}
-            <div className="md:hidden flex items-center justify-between p-4 bg-[#161d26] border-b border-muted-teal/15 shrink-0 z-30 shadow-lg">
-              <div className="flex items-center gap-3">
-                <GymLogo size={35} />
-                <h3 className="font-black text-white text-sm uppercase tracking-wider">{currentAppName}</h3>
+            <header className="md:hidden flex items-center justify-between h-14 px-3.5 bg-[#161d26] border-b border-muted-teal/15 shrink-0 z-30 shadow-md no-print">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <GymLogo size={32} className="shrink-0" />
+                <div className="min-w-0">
+                  <h3 className="font-black text-white text-sm leading-tight truncate">{currentAppName}</h3>
+                  <p className="text-[10px] text-primary font-semibold truncate">
+                    {navItems.find(item => item.id === activeTab)?.label || currentAppName}
+                  </p>
+                </div>
               </div>
-              <button 
-                onClick={() => setIsMobileMenuOpen(true)} 
-                className="p-2 bg-slate-gray/30 hover:bg-slate-gray/45 border border-muted-teal/15 text-white rounded-xl transition-all cursor-pointer"
+              <button
+                type="button"
+                onClick={() => setIsMobileMenuOpen(true)}
+                aria-label={isRtl ? 'فتح القائمة' : 'Open menu'}
+                className="w-10 h-10 flex items-center justify-center bg-slate-gray/35 hover:bg-slate-gray/55 border border-muted-teal/20 text-white rounded-xl transition-colors cursor-pointer shrink-0"
               >
                 <Menu className="w-5 h-5" />
               </button>
-            </div>
+            </header>
 
             {/* OVERLAY FOR MOBILE SIDEBAR */}
             {isMobileMenuOpen && (
-              <div 
-                className="fixed inset-0 bg-black/60 z-40 md:hidden backdrop-blur-sm" 
+              <div
+                className="fixed inset-0 bg-black/65 z-40 md:hidden backdrop-blur-xs"
                 onClick={() => setIsMobileMenuOpen(false)}
               ></div>
             )}
 
             {/* STATIC SIDEBAR (Off-canvas on mobile) */}
-            <aside className={`fixed md:static inset-y-0 ${isRtl ? 'right-0' : 'left-0'} z-50 w-64 bg-[#161d26] border-e border-muted-teal/15 flex flex-col no-print shrink-0 overflow-hidden h-full transition-transform duration-300 md:translate-x-0 shadow-2xl md:shadow-none ${
-              isMobileMenuOpen 
-                ? 'translate-x-0' 
+            <aside className={`fixed md:static inset-y-0 ${isRtl ? 'right-0' : 'left-0'} z-50 w-72 max-w-[82vw] md:w-64 bg-[#161d26] border-e border-muted-teal/15 flex flex-col no-print shrink-0 overflow-hidden h-full transition-transform duration-300 md:translate-x-0 shadow-2xl md:shadow-none ${
+              isMobileMenuOpen
+                ? 'translate-x-0'
                 : (isRtl ? 'translate-x-full' : '-translate-x-full')
             }`}>
-                
+
               {/* Gym Mini Brand Logo Header */}
-              <div className="p-4 md:p-5 pb-4 border-b border-muted-teal/10 shrink-0 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <GymLogo size={45} className="md:w-[55px] md:h-[55px] shrink-0" />
-                  <div>
-                    <h3 className="font-black text-white text-[13px] uppercase tracking-wider leading-snug">{currentAppName}</h3>
+              <div className="p-4 md:p-5 pb-4 border-b border-muted-teal/10 shrink-0 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-3 min-w-0">
+                  <GymLogo size={42} className="md:w-[55px] md:h-[55px] shrink-0" />
+                  <div className="min-w-0">
+                    <h3 className="font-black text-white text-[13px] uppercase tracking-wider leading-snug truncate">{currentAppName}</h3>
                     <div className="flex items-center gap-1 mt-0.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
-                      <span className="text-[8px] text-muted-teal uppercase font-mono tracking-widest">Active SQLite Sandbox</span>
+                      <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shrink-0"></span>
+                      <span className="text-[8px] text-muted-teal uppercase font-mono tracking-widest truncate">Active SQLite Sandbox</span>
                     </div>
                   </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  aria-label={isRtl ? 'إغلاق القائمة' : 'Close menu'}
+                  className="md:hidden w-9 h-9 flex items-center justify-center rounded-xl text-muted-teal hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+                >
+                  <X className="w-5 h-5" />
+                </button>
               </div>
 
               {/* Navigation list (Scrollable) */}
@@ -528,8 +546,8 @@ export default function App() {
             </aside>
 
           {/* MAIN CONTAINER AREA */}
-          <main className="flex-1 overflow-y-auto p-4 md:p-8 bg-[#333F48]">
-            <div className="max-w-7xl mx-auto space-y-6">
+          <main className="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-5 md:p-8 pb-22 md:pb-8 bg-[#333F48]">
+            <div className="max-w-7xl mx-auto space-y-5 md:space-y-6">
               
               {/* Custom tabs loading screens */}
               {activeTab === 'dashboard' && (
@@ -678,16 +696,70 @@ export default function App() {
             </div>
           </main>
 
+          {/* MOBILE BOTTOM NAVIGATION BAR */}
+          <nav
+            aria-label={isRtl ? 'التنقل السريع' : 'Quick Navigation'}
+            className="md:hidden fixed bottom-0 inset-x-0 z-30 h-16 bg-[#161d26]/95 backdrop-blur-md border-t border-muted-teal/20 grid grid-cols-5 items-stretch no-print pb-[env(safe-area-inset-bottom)]"
+          >
+            {(
+              [
+                { id: 'dashboard', label: isRtl ? 'الرئيسية' : 'Home', icon: Activity },
+                { id: 'members', label: isRtl ? 'المشتركين' : 'Members', icon: Users },
+                { id: 'attendance', label: isRtl ? 'الباركود' : 'Scan', icon: ScanBarcode },
+                { id: 'sessions', label: isRtl ? 'الحصص' : 'Sessions', icon: Tag },
+              ] as const
+            ).map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveTab(tab.id);
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition-colors cursor-pointer relative ${
+                    isActive ? 'text-primary' : 'text-muted-teal hover:text-white'
+                  }`}
+                >
+                  {isActive && (
+                    <span className="absolute top-0 inset-x-4 h-0.5 bg-primary rounded-b-full" />
+                  )}
+                  <Icon className="w-5 h-5" />
+                  <span className="leading-tight truncate max-w-full px-0.5">{tab.label}</span>
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen(true)}
+              className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition-colors cursor-pointer relative ${
+                isMobileMenuOpen || !['dashboard', 'members', 'attendance', 'sessions'].includes(activeTab)
+                  ? 'text-primary'
+                  : 'text-muted-teal hover:text-white'
+              }`}
+            >
+              <div className="relative">
+                <Menu className="w-5 h-5" />
+                {role === 'admin' && unreadNotifCount > 0 && (
+                  <span className="absolute -top-0.5 -end-1 w-2 h-2 rounded-full bg-red-500" />
+                )}
+              </div>
+              <span className="leading-tight">{isRtl ? 'المزيد' : 'More'}</span>
+            </button>
+          </nav>
+
       </div>
     )}
 
     {/* 🧹 TRAINER COMPLIANCE BULLETIN MODAL POPUP */}
     {showTrainerAlert && (
-      <div className="fixed inset-0 z-[999] bg-black/95 backdrop-blur-md flex items-center justify-center p-4">
-        <div className="bg-[#1b232c] border-2 border-primary max-w-lg w-full rounded-3xl p-8 shadow-2xl relative text-center space-y-6">
+      <div className="fixed inset-0 z-[999] bg-black/95 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+        <div className="bg-[#1b232c] border-2 border-primary max-w-lg w-full max-h-[90dvh] overflow-y-auto rounded-3xl p-5 sm:p-8 shadow-2xl relative text-center space-y-5 sm:space-y-6">
           
-          <div className="mx-auto w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center border-2 border-primary">
-            <Sparkles className="w-10 h-10 text-primary animate-pulse" />
+          <div className="mx-auto w-16 h-16 sm:w-20 sm:h-20 bg-primary/10 rounded-full flex items-center justify-center border-2 border-primary">
+            <Sparkles className="w-8 h-8 sm:w-10 sm:h-10 text-primary animate-pulse" />
           </div>
 
           <div className="space-y-2">

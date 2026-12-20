@@ -81,13 +81,13 @@ export default function SchedulesView({ role, lang, schedules, trainers, onRefre
     <div className="space-y-6" dir={isRtl ? 'rtl' : 'ltr'}>
       
       {/* Header Section */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 border-b border-muted-teal/15 pb-6">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 border-b border-muted-teal/15 pb-5">
         <div>
-          <h2 className="text-3xl font-black text-white uppercase tracking-wider flex items-center gap-3">
-            <span className="w-2.5 h-8 bg-primary rounded-full inline-block"></span>
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-white uppercase tracking-wider flex items-center gap-2.5 sm:gap-3">
+            <span className="w-2 sm:w-2.5 h-6 sm:h-8 bg-primary rounded-full inline-block shrink-0"></span>
             {t.navSchedules}
           </h2>
-          <p className="text-sm text-muted-teal mt-1">{t.scheduleTitle}</p>
+          <p className="text-xs sm:text-sm text-muted-teal mt-1">{t.scheduleTitle}</p>
         </div>
 
         {/* Upload Button for Admin ONLY in header if image exists */}
@@ -113,12 +113,12 @@ export default function SchedulesView({ role, lang, schedules, trainers, onRefre
       />
 
       {/* Gender Tab Switching system */}
-      <div className="bg-slate-gray/15 p-1.5 rounded-2xl border border-muted-teal/10 flex max-w-md">
+      <div className="bg-slate-gray/15 p-1.5 rounded-2xl border border-muted-teal/10 flex w-full max-w-md">
         {/* Male section button */}
         <button
           id="tab-segment-male"
           onClick={() => setSelectedGenderTab('male')}
-          className={`flex-1 py-3 text-sm font-extrabold uppercase tracking-wider rounded-xl transition-all ${
+          className={`flex-1 py-2.5 sm:py-3 text-xs sm:text-sm font-extrabold uppercase tracking-wider rounded-xl transition-all ${
             selectedGenderTab === 'male' 
               ? 'bg-primary text-black shadow-lg' 
               : 'text-light-gray hover:text-white hover:bg-white/5 opacity-50'
@@ -131,7 +131,7 @@ export default function SchedulesView({ role, lang, schedules, trainers, onRefre
         <button
           id="tab-segment-female"
           onClick={() => setSelectedGenderTab('female')}
-          className={`flex-1 py-3 text-sm font-extrabold uppercase tracking-wider rounded-xl transition-all ${
+          className={`flex-1 py-2.5 sm:py-3 text-xs sm:text-sm font-extrabold uppercase tracking-wider rounded-xl transition-all ${
             selectedGenderTab === 'female' 
               ? 'bg-primary text-black shadow-lg' 
               : 'text-light-gray hover:text-white hover:bg-white/5 opacity-50'
@@ -142,7 +142,7 @@ export default function SchedulesView({ role, lang, schedules, trainers, onRefre
       </div>
 
       {/* Main Schedule Visual Frame */}
-      <div className="bg-[#1b232c] border border-primary/10 rounded-3xl p-6 shadow-2xl relative">
+      <div className="bg-[#1b232c] border border-primary/10 rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 shadow-2xl relative">
         {activeImage ? (
           // Displays the High-Resolution uploaded image in an ultra-premium viewport
           <div className="space-y-4">
@@ -155,7 +155,7 @@ export default function SchedulesView({ role, lang, schedules, trainers, onRefre
               </div>
 
               {/* Action Buttons */}
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                 {/* Fullscreen Button */}
                 <button
                   id="btn-open-lightbox"
@@ -213,9 +213,9 @@ export default function SchedulesView({ role, lang, schedules, trainers, onRefre
           </div>
         ) : (
           // Beautiful dropzone or placeholder when no image is uploaded yet
-          <div className="flex flex-col items-center justify-center text-center p-12 min-h-[450px]">
-            <div className="p-6 bg-primary/5 text-primary border border-primary/10 rounded-full mb-6">
-              <CalendarRange className="w-16 h-16 opacity-80" />
+          <div className="flex flex-col items-center justify-center text-center p-6 sm:p-12 min-h-[280px] sm:min-h-[450px]">
+            <div className="p-5 sm:p-6 bg-primary/5 text-primary border border-primary/10 rounded-full mb-5 sm:mb-6">
+              <CalendarRange className="w-12 h-12 sm:w-16 sm:h-16 opacity-80" />
             </div>
 
             <h3 className="text-xl font-bold text-white uppercase tracking-wider mb-2">

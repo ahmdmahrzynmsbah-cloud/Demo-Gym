@@ -2,6 +2,8 @@ import { Member, SubscriptionType } from '../types';
 import { translations } from '../lib/translations';
 import { X, Printer, Calendar, CheckCircle2, AlertTriangle, Activity } from 'lucide-react';
 import GymLogo from './GymLogo';
+import BarcodeSvg from './BarcodeSvg';
+import { getMemberBarcode } from '../lib/barcode';
 import { realmDB } from '../lib/realm';
 
 interface MemberReportProps {
@@ -236,12 +238,15 @@ export default function MemberReport({ member, lang, role, onClose }: MemberRepo
 
           {/* Footer Receipt Disclaimer */}
           <div className="mt-12 text-center pt-8 border-t border-muted-teal/20">
+            <div className="flex justify-center mb-4">
+              <BarcodeSvg value={getMemberBarcode(member)} height={44} width={1.8} fontSize={12} />
+            </div>
             <div className="flex justify-center items-center gap-4 mb-4">
               <div className="border border-muted-teal/30 p-2 rounded bg-black/30 font-mono text-[10px]">
-                {lang === 'ar' ? 'مستند رقمي معتمد' : 'VERIFIED AUDIT ID: '}{member.id}
+                {lang === 'ar' ? 'كود العضوية: ' : 'MEMBER BARCODE: '}{getMemberBarcode(member)}
               </div>
               <div className="border border-muted-teal/30 p-2 rounded bg-black/30 font-mono text-[10px]">
-                {lang === 'ar' ? 'بوابة ريلم دي بي النشطة' : 'STAMP SECURED BY REALM'}
+                {lang === 'ar' ? 'مستند رقمي معتمد' : 'VERIFIED AUDIT ID: '}{member.id}
               </div>
             </div>
             <p className="text-[10px] text-muted-teal uppercase font-mono">

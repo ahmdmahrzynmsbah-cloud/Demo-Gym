@@ -60,13 +60,13 @@ export default function NotificationsView({ role, lang, notifications, onRefresh
     <div className="space-y-6" dir={isRtl ? 'rtl' : 'ltr'}>
       
       {/* Upper action headers */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 border-b border-muted-teal/15 pb-6">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 border-b border-muted-teal/15 pb-5 sm:pb-6">
         <div>
-          <h2 className="text-3xl font-black text-white uppercase tracking-wider flex items-center gap-3">
-            <span className="w-2.5 h-8 bg-primary rounded-full inline-block"></span>
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-white uppercase tracking-wider flex items-center gap-2.5 sm:gap-3">
+            <span className="w-2 sm:w-2.5 h-6 sm:h-8 bg-primary rounded-full inline-block shrink-0"></span>
             {t.navNotifications}
           </h2>
-          <p className="text-sm text-muted-teal mt-1">{t.notifCenter}</p>
+          <p className="text-xs sm:text-sm text-muted-teal mt-1">{t.notifCenter}</p>
         </div>
 
         {/* Clear all action button */}
@@ -74,7 +74,7 @@ export default function NotificationsView({ role, lang, notifications, onRefresh
           <button
             id="btn-clear-all-alerts"
             onClick={handleClearAll}
-            className="px-5 py-2.5 bg-slate-gray text-white font-bold text-xs uppercase tracking-wider rounded-xl border border-muted-teal/20 hover:bg-slate-gray/80 transition-all cursor-pointer"
+            className="px-5 min-h-[42px] py-2.5 bg-slate-gray text-white font-bold text-xs uppercase tracking-wider rounded-xl border border-muted-teal/20 hover:bg-slate-gray/80 transition-all cursor-pointer w-full md:w-auto shrink-0"
           >
             {isRtl ? 'تحديد الكل كمقروء' : 'Mark all alerts as Read'}
           </button>
@@ -83,10 +83,10 @@ export default function NotificationsView({ role, lang, notifications, onRefresh
 
       {/* Administrative Coach Bulletin Board Editor */}
       {isAdmin && (
-        <div className="max-w-4xl mx-auto bg-[#1b232c] border border-primary/20 rounded-2xl p-6 shadow-2xl space-y-4">
+        <div className="max-w-4xl mx-auto bg-[#1b232c] border border-primary/20 rounded-2xl p-4 sm:p-6 shadow-2xl space-y-4">
           <div className="flex items-center gap-2.5 pb-3 border-b border-[#3E4E5B]/20">
-            <Megaphone className="w-5 h-5 text-primary stroke-[2.5]" />
-            <h3 className="text-base font-black text-white uppercase tracking-wider">
+            <Megaphone className="w-5 h-5 text-primary stroke-[2.5] shrink-0" />
+            <h3 className="text-sm sm:text-base font-black text-white uppercase tracking-wider">
               {isRtl ? 'لوحة إعلانات التوجيه اليومي للمدربين والمدربات' : 'Staff Daily Bulletin & Interactive Directives'}
             </h3>
           </div>
@@ -121,14 +121,14 @@ export default function NotificationsView({ role, lang, notifications, onRefresh
               </label>
 
               {/* Action buttons */}
-              <div className="flex items-center gap-3">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
                 {successMsg && (
-                  <p className="text-xs text-[#C4D600] font-black animate-pulse bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-lg">{successMsg}</p>
+                  <p className="text-xs text-[#C4D600] font-black animate-pulse bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-lg text-center">{successMsg}</p>
                 )}
                 <button
                   id="btn-save-coach-announcement"
                   type="submit"
-                  className="px-5 py-2.5 bg-primary text-black font-black text-xs uppercase tracking-wider rounded-xl hover:opacity-90 transition-all flex items-center gap-1.5 cursor-pointer shadow-lg shadow-primary/10"
+                  className="px-5 min-h-[42px] py-2.5 bg-primary text-black font-black text-xs uppercase tracking-wider rounded-xl hover:opacity-90 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-lg shadow-primary/10 w-full sm:w-auto shrink-0"
                 >
                   <Check className="w-4 h-4 text-black stroke-[3]" />
                   <span>{isRtl ? 'حفظ وبث التوجيه للمدربين 📢' : 'Save & Publish Bulletin'}</span>
@@ -155,56 +155,58 @@ export default function NotificationsView({ role, lang, notifications, onRefresh
               <motion.div
                 layout
                 key={notif.id}
-                className={`border rounded-2xl p-5 flex items-start gap-4 transition-all ${
+                className={`border rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-4 transition-all ${
                   notif.isRead 
                     ? 'bg-slate-gray/10 border-muted-teal/10 opacity-60' 
                     : 'bg-slate-gray/30 border-muted-teal/20 shadow-lg'
                 }`}
               >
-                {/* Specific stylized graphics depending on alert category */}
-                <div className={`p-3 rounded-xl shrink-0 ${
-                  notif.type === 'trainer_tardiness' 
-                    ? 'bg-red-500/10 text-red-400' 
-                    : notif.type === 'low_stock' 
-                    ? 'bg-amber-500/10 text-amber-400' 
-                    : (notif.type === 'weekly_backup' || notif.type === 'daily_backup' || notif.type === 'monthly_backup')
-                    ? 'bg-emerald-500/10 text-emerald-400'
-                    : 'bg-primary/10 text-primary'
-                }`}>
-                  {notif.type === 'trainer_tardiness' ? (
-                    <UserCheck className="w-6 h-6 animate-pulse" />
-                  ) : notif.type === 'low_stock' ? (
-                    <ShoppingCart className="w-6 h-6" />
-                  ) : (notif.type === 'weekly_backup' || notif.type === 'daily_backup' || notif.type === 'monthly_backup') ? (
-                    <Database className="w-6 h-6 text-emerald-400" />
-                  ) : (
-                    <AlertTriangle className="w-6 h-6" />
-                  )}
-                </div>
-
-                {/* Text logs details */}
-                <div className="flex-1 min-w-0 space-y-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h4 className="text-sm font-black text-white uppercase tracking-wide">{heading}</h4>
-                    {!notif.isRead && (
-                      <span className="text-[8px] bg-primary text-black font-extrabold px-1.5 py-0.2 rounded uppercase tracking-wider">
-                        {isRtl ? 'جديد' : 'NEW'}
-                      </span>
+                <div className="flex items-start gap-3 flex-1 min-w-0">
+                  {/* Specific stylized graphics depending on alert category */}
+                  <div className={`p-2.5 sm:p-3 rounded-xl shrink-0 ${
+                    notif.type === 'trainer_tardiness' 
+                      ? 'bg-red-500/10 text-red-400' 
+                      : notif.type === 'low_stock' 
+                      ? 'bg-amber-500/10 text-amber-400' 
+                      : (notif.type === 'weekly_backup' || notif.type === 'daily_backup' || notif.type === 'monthly_backup')
+                      ? 'bg-emerald-500/10 text-emerald-400'
+                      : 'bg-primary/10 text-primary'
+                  }`}>
+                    {notif.type === 'trainer_tardiness' ? (
+                      <UserCheck className="w-5 h-5 sm:w-6 sm:h-6 animate-pulse" />
+                    ) : notif.type === 'low_stock' ? (
+                      <ShoppingCart className="w-5 h-5 sm:w-6 sm:h-6" />
+                    ) : (notif.type === 'weekly_backup' || notif.type === 'daily_backup' || notif.type === 'monthly_backup') ? (
+                      <Database className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-400" />
+                    ) : (
+                      <AlertTriangle className="w-5 h-5 sm:w-6 sm:h-6" />
                     )}
                   </div>
-                  <p className="text-xs text-light-gray leading-relaxed">{textDesc}</p>
+
+                  {/* Text logs details */}
+                  <div className="flex-1 min-w-0 space-y-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h4 className="text-sm font-black text-white uppercase tracking-wide">{heading}</h4>
+                      {!notif.isRead && (
+                        <span className="text-[9px] bg-primary text-black font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider">
+                          {isRtl ? 'جديد' : 'NEW'}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-light-gray leading-relaxed break-words">{textDesc}</p>
+                  </div>
                 </div>
 
                 {/* Action button checklist trigger */}
                 {(notif.type === 'weekly_backup' || notif.type === 'daily_backup' || notif.type === 'monthly_backup') ? (
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center justify-end gap-2 w-full sm:w-auto shrink-0">
                     <button
                       id={`btn-download-backup-${notif.id}`}
                       onClick={() => {
                         triggerBackupDownload();
                         handleMarkAsRead(notif.id);
                       }}
-                      className="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-black font-extrabold rounded-lg text-xs transition-all cursor-pointer flex items-center gap-1 shrink-0"
+                      className="h-9 px-3.5 bg-emerald-500 hover:bg-emerald-600 text-black font-extrabold rounded-lg text-xs transition-all cursor-pointer flex items-center gap-1.5 shrink-0"
                     >
                       <Download className="w-3.5 h-3.5" />
                       {isRtl ? 'تحميل' : 'Download'}
@@ -213,7 +215,7 @@ export default function NotificationsView({ role, lang, notifications, onRefresh
                       <button
                         id={`btn-mark-alert-read-${notif.id}`}
                         onClick={() => handleMarkAsRead(notif.id)}
-                        className="px-3 py-1.5 bg-black/35 hover:bg-black/55 text-primary border border-primary/25 rounded-lg text-xs font-bold transition-all cursor-pointer select-none shrink-0"
+                        className="h-9 px-3.5 bg-black/35 hover:bg-black/55 text-primary border border-primary/25 rounded-lg text-xs font-bold transition-all cursor-pointer select-none shrink-0"
                       >
                         {t.dismiss}
                       </button>
@@ -221,13 +223,15 @@ export default function NotificationsView({ role, lang, notifications, onRefresh
                   </div>
                 ) : (
                   !notif.isRead && (
-                    <button
-                      id={`btn-mark-alert-read-${notif.id}`}
-                      onClick={() => handleMarkAsRead(notif.id)}
-                      className="px-3 py-1.5 bg-black/35 hover:bg-black/55 text-primary border border-primary/25 rounded-lg text-xs font-bold transition-all cursor-pointer select-none"
-                    >
-                      {t.dismiss}
-                    </button>
+                    <div className="flex justify-end w-full sm:w-auto shrink-0">
+                      <button
+                        id={`btn-mark-alert-read-${notif.id}`}
+                        onClick={() => handleMarkAsRead(notif.id)}
+                        className="h-9 px-3.5 bg-black/35 hover:bg-black/55 text-primary border border-primary/25 rounded-lg text-xs font-bold transition-all cursor-pointer select-none"
+                      >
+                        {t.dismiss}
+                      </button>
+                    </div>
                   )
                 )}
               </motion.div>

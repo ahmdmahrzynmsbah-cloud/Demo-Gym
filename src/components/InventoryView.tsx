@@ -243,13 +243,13 @@ export default function InventoryView({ role, lang, products, onRefresh }: Inven
     <div className="space-y-6" dir={isRtl ? 'rtl' : 'ltr'}>
       
       {/* Upper action header */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 border-b border-muted-teal/15 pb-6">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 border-b border-muted-teal/15 pb-5">
         <div>
-          <h2 className="text-3xl font-black text-white uppercase tracking-wider flex items-center gap-3">
-            <span className="w-2.5 h-8 bg-primary rounded-full inline-block"></span>
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-white uppercase tracking-wider flex items-center gap-2.5 sm:gap-3">
+            <span className="w-2 sm:w-2.5 h-6 sm:h-8 bg-primary rounded-full inline-block shrink-0"></span>
             {t.navInventory}
           </h2>
-          <p className="text-sm text-muted-teal mt-1">{t.inventoryAssets}</p>
+          <p className="text-xs sm:text-sm text-muted-teal mt-1">{t.inventoryAssets}</p>
         </div>
 
         {/* Add Product Button (Admin exclusive) */}
@@ -288,14 +288,106 @@ export default function InventoryView({ role, lang, products, onRefresh }: Inven
         {/* Stock list ledger */}
         <div className="xl:col-span-2 space-y-6">
           <div className="bg-slate-gray/25 border border-muted-teal/15 rounded-2xl overflow-hidden shadow-xl">
-            <div className="p-5 border-b border-muted-teal/10 bg-black/15">
-              <h3 className="font-bold text-white text-base uppercase tracking-wider flex items-center gap-2">
-                <ShoppingBag className="w-5 h-5 text-primary" />
+            <div className="p-4 sm:p-5 border-b border-muted-teal/10 bg-black/15">
+              <h3 className="font-bold text-white text-sm sm:text-base uppercase tracking-wider flex items-center gap-2">
+                <ShoppingBag className="w-5 h-5 text-primary shrink-0" />
                 {lang === 'ar' ? 'الأصناف المتوفرة بالمستودع الرياضي' : 'Available Gym Supplements & Gear'}
               </h3>
             </div>
+
+            {/* Mobile Product Cards (< md) */}
+            <div className="md:hidden divide-y divide-muted-teal/10">
+              {products.length === 0 ? (
+                <div className="px-5 py-12 text-center text-xs text-muted-teal italic">
+                  {t.noRecords}
+                </div>
+              ) : (
+                products.map((prod) => {
+                  const isLowStock = prod.stockQty <= prod.thresholdQty;
+                  return (
+                    <div key={prod.id} className="p-4 space-y-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-bold text-white truncate">
+                            {lang === 'ar' ? prod.nameAr : prod.nameEn}
+                          </p>
+                          <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                            <span className="px-2 py-0.5 bg-black/25 text-muted-teal text-[10px] rounded border border-muted-teal/10">
+                              {isRtl
+                                ? prod.category === 'Supplements'
+                                  ? 'مكملات غذائية'
+                                  : prod.category === 'Drinks'
+                                  ? 'مشروبات وعصائر'
+                                  : prod.category === 'Clothing'
+                                  ? 'ملابس رياضية'
+                                  : prod.category === 'Equipment'
+                                  ? 'أجهزة رياضية'
+                                  : prod.category
+                                : prod.category}
+                            </span>
+                            {isLowStock && (
+                              <span className="px-1.5 py-0.5 rounded bg-red-950/60 text-red-400 text-[9px] font-bold">
+                                {isRtl ? 'مخزون حرج' : 'LOW'}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="text-end shrink-0 tabular-nums">
+                          <p className="text-sm font-black text-primary">{prod.retailPrice} {isRtl ? 'ج.م' : 'EGP'}</p>
+                          <p className={`text-[11px] font-bold ${isLowStock ? 'text-red-400' : 'text-muted-teal'}`}>
+                            {isRtl ? `متاح: ${prod.stockQty}` : `Qty: ${prod.stockQty}`}
+                          </p>
+                        </div>
+                      </div>
+
+                      {isAdmin && (
+                        <p className="text-[11px] text-amber-200/90 tabular-nums">
+                          {t.costPrice}: {prod.costPrice} {isRtl ? 'ج.م' : 'EGP'}
+                        </p>
+                      )}
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={prod.stockQty <= 0}
+                          onClick={() => addToCart(prod)}
+                          className={`flex-1 h-10 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                            prod.stockQty <= 0
+                              ? 'bg-slate-gray/30 text-light-gray/30 cursor-not-allowed'
+                              : 'bg-primary/20 text-primary border border-primary/30 active:scale-95'
+                          }`}
+                        >
+                          <ShoppingCart className="w-4 h-4" />
+                          <span>{isRtl ? 'إضافة للسلة' : 'Add to Cart'}</span>
+                        </button>
+                        {isAdmin && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => handleEditProduct(prod)}
+                              className="h-10 w-10 flex items-center justify-center bg-black/30 border border-muted-teal/20 text-sky-400 rounded-xl cursor-pointer shrink-0"
+                              title={isRtl ? 'تعديل الصنف' : 'Edit Product'}
+                            >
+                              <Edit2 className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteProduct(prod.id)}
+                              className="h-10 w-10 flex items-center justify-center bg-red-950/30 border border-red-500/25 text-red-400 rounded-xl cursor-pointer shrink-0"
+                              title={isRtl ? 'حذف الصنف' : 'Delete Product'}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
             
-            <div className="overflow-x-auto">
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-sm text-light-gray text-left rtl:text-right">
                 <thead className="text-xs uppercase bg-black/25 text-muted-teal border-b border-muted-teal/15">
                   <tr>
@@ -410,11 +502,11 @@ export default function InventoryView({ role, lang, products, onRefresh }: Inven
         </div>
 
         {/* Lightweight POS Checkout terminal interface on the right side */}
-        <div className="bg-slate-gray/25 border border-muted-teal/15 p-6 rounded-2xl flex flex-col justify-between">
+        <div className="bg-slate-gray/25 border border-muted-teal/15 p-4 sm:p-6 rounded-2xl flex flex-col justify-between">
           <div>
-            <h3 className="lg:text-lg font-black text-white uppercase tracking-wider mb-2 border-b border-muted-teal/15 pb-2 flex items-center justify-between gap-2">
+            <h3 className="text-base lg:text-lg font-black text-white uppercase tracking-wider mb-3 border-b border-muted-teal/15 pb-2.5 flex flex-wrap items-center justify-between gap-2">
               <span className="flex items-center gap-2">
-                <ShoppingCart className="w-5 h-5 text-primary animate-pulse" />
+                <ShoppingCart className="w-5 h-5 text-primary animate-pulse shrink-0" />
                 {t.cart}
               </span>
               <span className="text-[9px] bg-primary/20 border border-primary/40 text-primary px-2.5 py-1 rounded-full font-bold uppercase tracking-widest leading-none">
@@ -452,25 +544,25 @@ export default function InventoryView({ role, lang, products, onRefresh }: Inven
                           type="button"
                           onClick={() => updateCartQty(item.product.id, item.qty - 1)}
                           disabled={item.qty <= 1}
-                          className={`w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center transition-all ${
+                          className={`w-8 h-8 rounded-lg text-sm font-bold flex items-center justify-center transition-all ${
                             item.qty <= 1
                               ? 'text-muted-teal/20 cursor-not-allowed'
-                              : 'text-primary bg-primary/5 hover:bg-primary/20 cursor-pointer'
+                              : 'text-primary bg-primary/10 hover:bg-primary/20 cursor-pointer'
                           }`}
                         >
                           -
                         </button>
-                        <span className="w-8 text-center text-sm font-mono font-bold text-white select-none">
+                        <span className="w-8 text-center text-sm font-mono font-bold text-white select-none tabular-nums">
                           {item.qty}
                         </span>
                         <button
                           type="button"
                           onClick={() => updateCartQty(item.product.id, item.qty + 1)}
                           disabled={item.qty >= item.product.stockQty}
-                          className={`w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center transition-all ${
+                          className={`w-8 h-8 rounded-lg text-sm font-bold flex items-center justify-center transition-all ${
                             item.qty >= item.product.stockQty
                               ? 'text-muted-teal/20 cursor-not-allowed'
-                              : 'text-primary bg-primary/5 hover:bg-primary/20 cursor-pointer'
+                              : 'text-primary bg-primary/10 hover:bg-primary/20 cursor-pointer'
                           }`}
                         >
                           +
@@ -545,18 +637,36 @@ export default function InventoryView({ role, lang, products, onRefresh }: Inven
 
       {/* Add New Product Overlay Form Modal (Admin access only) */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/85 flex items-center justify-center p-4">
-          <div className="bg-dark-charcoal border border-muted-teal max-w-lg w-full rounded-2xl p-6 shadow-2xl">
-            <h3 className="text-lg font-black text-white uppercase tracking-wider mb-4 border-b border-muted-teal/15 pb-2">
-              {editingProduct ? (isRtl ? 'تعديل بيانات الصنف' : 'Edit Product Details') : t.addProduct}
-            </h3>
+        <div
+          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 sm:p-4"
+          dir={isRtl ? 'rtl' : 'ltr'}
+          onClick={() => setShowAddModal(false)}
+        >
+          <div
+            className="bg-[#212a32] border border-muted-teal/25 max-w-lg w-full max-h-[90dvh] rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-muted-teal/15 bg-[#1a2229] shrink-0">
+              <h3 className="text-base font-bold text-white">
+                {editingProduct ? (isRtl ? 'تعديل بيانات الصنف' : 'Edit Product Details') : t.addProduct}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="p-1.5 text-muted-teal hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+                aria-label={isRtl ? 'إغلاق' : 'Close'}
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
 
-            <form onSubmit={handleAddNewProduct} className="space-y-4">
+            <form onSubmit={handleAddNewProduct} className="flex flex-col flex-1 min-h-0">
+              <div className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1">
               
               {/* Name fields */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs text-muted-teal uppercase font-mono mb-1 font-bold">
+                  <label className="block text-xs text-muted-teal mb-1.5 font-semibold">
                     {t.productNameEn} <span className="opacity-60">({isRtl ? 'اختياري' : 'Optional'})</span>
                   </label>
                   <input
@@ -791,20 +901,22 @@ export default function InventoryView({ role, lang, products, onRefresh }: Inven
                 />
               </div>
 
-              {/* Form buttons action control */}
-              <div className="flex justify-end gap-3 pt-4 border-t border-muted-teal/15">
+              </div>
+
+              {/* Sticky Footer */}
+              <div className="flex justify-end gap-2.5 px-5 sm:px-6 py-4 border-t border-muted-teal/15 bg-[#1a2229] shrink-0">
                 <button
                   id="btn-cancel-prod"
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 bg-slate-gray text-white font-bold text-xs uppercase tracking-wider rounded-xl hover:bg-slate-gray/80 transition-all cursor-pointer"
+                  className="h-10 px-5 bg-slate-gray text-white font-bold text-xs rounded-xl hover:bg-slate-gray/80 transition-all cursor-pointer"
                 >
                   {isRtl ? 'إلغاء' : 'Cancel'}
                 </button>
                 <button
                   id="btn-save-prod-inventory"
                   type="submit"
-                  className="px-4 py-2 bg-primary text-black font-extrabold text-xs uppercase tracking-widest rounded-xl hover:opacity-95 transition-all cursor-pointer"
+                  className="h-10 px-6 bg-primary text-black font-extrabold text-xs rounded-xl hover:opacity-95 transition-all cursor-pointer"
                 >
                   {t.saveChange}
                 </button>
@@ -850,7 +962,7 @@ export default function InventoryView({ role, lang, products, onRefresh }: Inven
 
       {/* Absolute Toast alert feedback bubble */}
       {toast.message && (
-        <div className={`fixed bottom-6 right-6 left-6 md:left-auto md:w-96 z-50 p-4 rounded-xl border flex items-center gap-3 shadow-2xl transition-all duration-300 ${
+        <div className={`fixed bottom-20 md:bottom-6 right-3 left-3 sm:right-6 sm:left-6 md:left-auto md:w-96 z-50 p-3.5 sm:p-4 rounded-xl border flex items-center gap-3 shadow-2xl transition-all duration-300 ${
           toast.type === 'error' 
             ? 'bg-red-950/90 border-red-500/50 text-red-100' 
             : 'bg-slate-gray/90 border-primary/50 text-white'

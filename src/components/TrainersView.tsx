@@ -16,8 +16,12 @@ import {
   FileSpreadsheet,
   ToggleLeft,
   ToggleRight,
-  Sparkles
+  Sparkles,
+  IdCard,
+  RefreshCw
 } from 'lucide-react';
+import BarcodeCardModal, { BarcodeCardItem, trainerToCardItem } from './BarcodeCardModal';
+import { generateUniqueBarcode, getTrainerBarcode } from '../lib/barcode';
 import { motion } from 'motion/react';
 
 interface TrainersViewProps {
@@ -39,6 +43,7 @@ export default function TrainersView({ role, lang, trainers, attendance, schedul
   const [editingTrainer, setEditingTrainer] = useState<Trainer | null>(null);
   const [selectedReportTrainer, setSelectedReportTrainer] = useState<Trainer | null>(null);
   const [trainerToDelete, setTrainerToDelete] = useState<Trainer | null>(null);
+  const [barcodeCardItems, setBarcodeCardItems] = useState<BarcodeCardItem[] | null>(null);
 
   // Form Field States
   const [formData, setFormData] = useState({
@@ -48,7 +53,8 @@ export default function TrainersView({ role, lang, trainers, attendance, schedul
     shiftEnd: '16:00',
     salary: 3000 as number | '',
     salaryPaid: false,
-    password: ''
+    password: '',
+    barcode: generateUniqueBarcode('T')
   });
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -91,7 +97,8 @@ export default function TrainersView({ role, lang, trainers, attendance, schedul
       targetShiftStartMinutes: startMinutes,
       salary: Number(formData.salary) || 0,
       salaryPaid: formData.salaryPaid,
-      password: formData.password
+      password: formData.password,
+      barcode: formData.barcode.trim().toUpperCase() || (editingTrainer ? getTrainerBarcode(editingTrainer) : generateUniqueBarcode('T'))
     };
 
     realmDB.saveTrainer(target);
@@ -110,7 +117,8 @@ export default function TrainersView({ role, lang, trainers, attendance, schedul
       shiftEnd: trainer.shiftEnd,
       salary: trainer.salary ?? 3000,
       salaryPaid: !!trainer.salaryPaid,
-      password: trainer.password || ''
+      password: trainer.password || '',
+      barcode: getTrainerBarcode(trainer)
     });
     setShowAddModal(true);
   };
@@ -152,13 +160,13 @@ export default function TrainersView({ role, lang, trainers, attendance, schedul
     <div className="space-y-6" dir={isRtl ? 'rtl' : 'ltr'}>
       
       {/* Header Panel */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 border-b border-muted-teal/15 pb-6">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 border-b border-muted-teal/15 pb-5">
         <div>
-          <h2 className="text-3xl font-black text-white uppercase tracking-wider flex items-center gap-3">
-            <span className="w-2.5 h-8 bg-primary rounded-full inline-block"></span>
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-white uppercase tracking-wider flex items-center gap-2.5 sm:gap-3">
+            <span className="w-2 sm:w-2.5 h-6 sm:h-8 bg-primary rounded-full inline-block shrink-0"></span>
             {isRtl ? 'إدارة الكباتن والمدربين والرواتب' : 'Staff Coaches & Salaries'}
           </h2>
-          <p className="text-sm text-muted-teal mt-1">
+          <p className="text-xs sm:text-sm text-muted-teal mt-1">
             {isRtl 
               ? 'شاشة متكاملة لإضافة كباتن الجيم ومتابعة مرتباتهم وحالة صرفها وطباعة مستند تقرير الأداء المالي والالتزام.' 
               : 'Add trainers, set monthly salaries, track payment logs, and print attendance summaries.'}
@@ -177,7 +185,8 @@ export default function TrainersView({ role, lang, trainers, attendance, schedul
                 shiftEnd: '16:00',
                 salary: 3000,
                 salaryPaid: false,
-                password: ''
+                password: '',
+                barcode: generateUniqueBarcode('T')
               });
               setShowAddModal(true);
             }}
@@ -191,41 +200,41 @@ export default function TrainersView({ role, lang, trainers, attendance, schedul
 
       {/* Financial Status Cards / Dashboard Widgets */}
       {isAdmin && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div className="bg-slate-gray/20 border border-muted-teal/10 rounded-2xl p-5 flex items-center justify-between">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5">
+          <div className="bg-slate-gray/20 border border-muted-teal/10 rounded-2xl p-4 sm:p-5 flex items-center justify-between">
             <div>
               <p className="text-[10px] text-muted-teal uppercase font-mono tracking-wider">{isRtl ? 'إجمالي رواتب الكباتن' : 'Total Staff Wage Budget'}</p>
-              <h4 className="text-2xl font-black text-white mt-1">{totalSalaries} <span className="text-xs text-primary font-bold">{isRtl ? 'ج.م' : 'EGP'}</span></h4>
+              <h4 className="text-xl sm:text-2xl font-black text-white mt-1 tabular-nums">{totalSalaries} <span className="text-xs text-primary font-bold">{isRtl ? 'ج.م' : 'EGP'}</span></h4>
             </div>
-            <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-              <DollarSign className="w-6 h-6" />
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
+              <DollarSign className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
           </div>
 
-          <div className="bg-slate-gray/20 border border-emerald-500/10 rounded-2xl p-5 flex items-center justify-between">
+          <div className="bg-slate-gray/20 border border-emerald-500/15 rounded-2xl p-4 sm:p-5 flex items-center justify-between">
             <div>
               <p className="text-[10px] text-muted-teal uppercase font-mono tracking-wider">{isRtl ? 'الرواتب التي تم صرفها' : 'Total Salaries Paid'}</p>
-              <h4 className="text-2xl font-black text-emerald-400 mt-1">{totalPaidSalaries} <span className="text-xs font-bold">{isRtl ? 'ج.م' : 'EGP'}</span></h4>
+              <h4 className="text-xl sm:text-2xl font-black text-emerald-400 mt-1 tabular-nums">{totalPaidSalaries} <span className="text-xs font-bold">{isRtl ? 'ج.م' : 'EGP'}</span></h4>
             </div>
-            <div className="w-12 h-12 rounded-xl bg-emerald-500/15 flex items-center justify-center text-emerald-400">
-              <Check className="w-6 h-6" />
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-emerald-500/15 flex items-center justify-center text-emerald-400 shrink-0">
+              <Check className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
           </div>
 
-          <div className="bg-slate-gray/20 border border-red-500/10 rounded-2xl p-5 flex items-center justify-between">
+          <div className="bg-slate-gray/20 border border-red-500/15 rounded-2xl p-4 sm:p-5 flex items-center justify-between">
             <div>
               <p className="text-[10px] text-muted-teal uppercase font-mono tracking-wider">{isRtl ? 'الرواتب المتبقية والمعلقة' : 'Salaries Pending Dispatch'}</p>
-              <h4 className="text-2xl font-black text-red-400 mt-1">{outstandingSalaries} <span className="text-xs font-bold">{isRtl ? 'ج.م' : 'EGP'}</span></h4>
+              <h4 className="text-xl sm:text-2xl font-black text-red-400 mt-1 tabular-nums">{outstandingSalaries} <span className="text-xs font-bold">{isRtl ? 'ج.م' : 'EGP'}</span></h4>
             </div>
-            <div className="w-12 h-12 rounded-xl bg-red-500/15 flex items-center justify-center text-red-400">
-              <AlertCircle className="w-6 h-6" />
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-red-500/15 flex items-center justify-center text-red-400 shrink-0">
+              <AlertCircle className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
           </div>
         </div>
       )}
 
       {/* Search Input Bar */}
-      <div className="flex flex-col md:flex-row items-center gap-4 bg-slate-gray/15 p-4 rounded-xl border border-muted-teal/10">
+      <div className="flex flex-col md:flex-row items-center gap-4 bg-slate-gray/15 p-3 sm:p-4 rounded-xl border border-muted-teal/10">
         <div className="relative flex-1 w-full">
           <input
             id="fld-trainer-search"
@@ -233,13 +242,116 @@ export default function TrainersView({ role, lang, trainers, attendance, schedul
             placeholder={isRtl ? "ابحث عن طريق اسم كابتن الدوام..." : "Search staff trainers directory..."}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-black/30 border border-muted-teal/25 rounded-xl px-4 py-2 text-white text-sm focus:outline-none focus:border-primary placeholder-muted-teal/65"
+            className="w-full h-10 bg-black/30 border border-muted-teal/25 rounded-xl px-4 text-white text-sm focus:outline-none focus:border-primary placeholder-muted-teal/65"
           />
         </div>
       </div>
 
-      {/* Trainer Data Roster */}
-      <div className="bg-slate-gray/25 border border-muted-teal/15 rounded-2xl overflow-hidden shadow-xl">
+      {/* Mobile Cards View (< md) */}
+      <div className="md:hidden space-y-3">
+        {filteredTrainers.length === 0 ? (
+          <div className="bg-slate-gray/25 border border-muted-teal/15 rounded-2xl px-5 py-12 text-center text-xs text-muted-teal italic">
+            {isRtl ? 'لا يوجد مدربين مدخلين حالياً لعمليات السيستم.' : 'No registered coaches found in catalog database.'}
+          </div>
+        ) : (
+          filteredTrainers.map((trainer) => {
+            const tAttendance = getTrainerAttendance(trainer.id);
+            const isPaid = !!trainer.salaryPaid;
+            return (
+              <div
+                key={trainer.id}
+                className="bg-slate-gray/25 border border-muted-teal/15 rounded-2xl p-4 space-y-3 shadow-md"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-black text-white truncate">{trainer.name}</h3>
+                    <p className="text-[11px] text-primary/90 font-semibold tabular-nums mt-0.5" dir="ltr">
+                      {getTrainerBarcode(trainer)}
+                    </p>
+                  </div>
+                  <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${trainer.gender === 'male' ? 'bg-blue-900/35 text-blue-300 border border-blue-500/20' : 'bg-pink-900/35 text-pink-300 border border-pink-500/20'}`}>
+                    {trainer.gender === 'male' ? (isRtl ? 'رجال' : 'Male') : (isRtl ? 'نساء' : 'Female')}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 text-[11px] bg-black/20 rounded-xl p-2.5 border border-muted-teal/10 tabular-nums">
+                  <div>
+                    <span className="text-muted-teal block text-[10px]">{isRtl ? 'الوردية' : 'Shift'}</span>
+                    <span className="text-white font-semibold" dir="ltr">{trainer.shiftStart} - {trainer.shiftEnd}</span>
+                  </div>
+                  <div>
+                    <span className="text-muted-teal block text-[10px]">{isRtl ? 'أيام الحضور' : 'Days Attended'}</span>
+                    <span className="text-white font-bold">{tAttendance.length}</span>
+                  </div>
+                  {isAdmin && (
+                    <>
+                      <div>
+                        <span className="text-muted-teal block text-[10px]">{isRtl ? 'المرتب الشهري' : 'Salary'}</span>
+                        <span className="text-white font-bold">{trainer.salary ?? 3000} {isRtl ? 'ج.م' : 'EGP'}</span>
+                      </div>
+                      <div className="flex items-end">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleSalary(trainer)}
+                          className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer ${
+                            isPaid
+                              ? 'bg-emerald-900/35 text-emerald-400 border border-emerald-500/30'
+                              : 'bg-amber-900/35 text-amber-400 border border-amber-500/30'
+                          }`}
+                        >
+                          {isPaid ? (isRtl ? 'تم الصرف ✓' : 'Paid ✓') : (isRtl ? 'قيد الانتظار' : 'Pending')}
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                <div className={`grid gap-2 ${isAdmin ? 'grid-cols-4' : 'grid-cols-2'}`}>
+                  <button
+                    type="button"
+                    onClick={() => setBarcodeCardItems([trainerToCardItem(trainer, lang)])}
+                    className="h-10 flex items-center justify-center bg-black/30 border border-muted-teal/20 text-primary rounded-xl cursor-pointer active:scale-95 transition-transform"
+                    title={isRtl ? 'بطاقة الباركود' : 'Barcode Card'}
+                  >
+                    <IdCard className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedReportTrainer(trainer)}
+                    className="h-10 flex items-center justify-center gap-1 bg-black/30 border border-muted-teal/20 text-primary rounded-xl text-[11px] font-bold cursor-pointer active:scale-95 transition-transform"
+                    title={isRtl ? 'تقرير المدرب' : 'Report'}
+                  >
+                    <Printer className="w-4 h-4" />
+                  </button>
+                  {isAdmin && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handleEdit(trainer)}
+                        className="h-10 flex items-center justify-center bg-black/30 border border-muted-teal/20 text-sky-400 rounded-xl cursor-pointer active:scale-95 transition-transform"
+                        title={isRtl ? 'تعديل' : 'Edit'}
+                      >
+                        <Edit2 className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteTrigger(trainer)}
+                        className="h-10 flex items-center justify-center bg-red-950/30 border border-red-500/25 text-red-400 rounded-xl cursor-pointer active:scale-95 transition-transform"
+                        title={isRtl ? 'حذف' : 'Delete'}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Trainer Data Roster (Desktop md+) */}
+      <div className="hidden md:block bg-slate-gray/25 border border-muted-teal/15 rounded-2xl overflow-hidden shadow-xl">
         <div className="overflow-x-auto">
           <table className="w-full text-inner-grid text-sm text-light-gray text-left rtl:text-right">
             <thead className="text-xs uppercase bg-black/25 text-muted-teal border-b border-muted-teal/15">
@@ -267,7 +379,10 @@ export default function TrainersView({ role, lang, trainers, attendance, schedul
                   return (
                     <tr key={trainer.id} className="hover:bg-black/10 transition-colors">
                       <td className="px-6 py-4 font-bold text-white max-w-[180px] truncate">
-                        <span>{trainer.name}</span>
+                        <div>{trainer.name}</div>
+                        <div className="text-[11px] font-normal text-muted-teal tabular-nums mt-0.5">
+                          {getTrainerBarcode(trainer)}
+                        </div>
                       </td>
                       <td className="px-6 py-4">
                         <span className={`inline-block px-2.5 py-0.5 rounded text-[10px] font-bold uppercase ${trainer.gender === 'male' ? 'bg-blue-900/30 text-blue-300 border border-blue-500/20' : 'bg-pink-900/30 text-pink-300 border border-pink-500/20'}`}>
@@ -312,6 +427,16 @@ export default function TrainersView({ role, lang, trainers, attendance, schedul
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center justify-center gap-2">
+                          {/* Trainer's Barcode Card Button */}
+                          <button
+                            id={`btn-trainer-card-${trainer.id}`}
+                            onClick={() => setBarcodeCardItems([trainerToCardItem(trainer, lang)])}
+                            title={isRtl ? 'بطاقة الباركود' : 'Barcode Card'}
+                            className="p-1.5 bg-slate-gray/40 border border-muted-teal/20 text-primary hover:bg-primary/20 hover:border-primary/40 rounded transition-all cursor-pointer flex items-center gap-1 text-[11px] font-bold"
+                          >
+                            <IdCard className="w-3.5 h-3.5" />
+                          </button>
+
                           {/* Trainer's Individual Report Button */}
                           <button
                             id={`btn-trainer-report-${trainer.id}`}
@@ -356,135 +481,214 @@ export default function TrainersView({ role, lang, trainers, attendance, schedul
 
       {/* Add / Edit Trainer Dialogue Overlay */}
       {showAddModal && isAdmin && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/85 flex items-center justify-center p-4 animate-fadeIn" dir={isRtl ? 'rtl' : 'ltr'}>
-          <div className="bg-dark-charcoal border border-muted-teal/30 max-w-sm w-full rounded-2xl p-4 shadow-2xl relative max-h-[95vh] overflow-y-auto">
-            <h3 className="text-sm font-black text-white uppercase tracking-wider mb-2 border-b border-muted-teal/15 pb-1.5">
-              {editingTrainer ? (isRtl ? 'تعديل بيانات المدرب والراتب' : 'Edit Coach Profile') : (isRtl ? 'تسجيل مدرب جديد' : 'Register New Coach')}
-            </h3>
-            
-            <form onSubmit={handleSubmit} className="space-y-2.5">
-              {/* Row 1: Full Name */}
-              <div>
-                <label className="block text-[10px] text-muted-teal uppercase font-mono mb-0.5 font-bold">{isRtl ? 'اسم المدرب الثلاثي:' : 'Coach Full Name:'}</label>
-                <input
-                  id="fld-trainer-name"
-                  type="text"
-                  required
-                  placeholder={isRtl ? "كابتن أحمد خالد" : "e.g. Coach Ahmed Khaled"}
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full bg-black/40 border border-muted-teal/25 rounded-lg px-2.5 py-1 text-white text-xs focus:outline-none focus:border-primary"
-                />
-              </div>
+        <div
+          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+          dir={isRtl ? 'rtl' : 'ltr'}
+          onClick={() => {
+            setShowAddModal(false);
+            setEditingTrainer(null);
+          }}
+        >
+          <div
+            className="bg-[#212a32] border border-muted-teal/25 w-full max-w-lg rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Sticky Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-muted-teal/15 bg-[#1a2229] shrink-0">
+              <h3 className="text-base font-bold text-white">
+                {editingTrainer
+                  ? isRtl ? 'تعديل بيانات المدرب والراتب' : 'Edit Coach Profile'
+                  : isRtl ? 'تسجيل مدرب جديد' : 'Register New Coach'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAddModal(false);
+                  setEditingTrainer(null);
+                }}
+                className="p-1.5 text-muted-teal hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+                aria-label={isRtl ? 'إغلاق' : 'Close'}
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
 
-              {/* Row 2: Sporting Division and Salary side-by-side */}
-              <div className="grid grid-cols-2 gap-2">
+            <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+              {/* Scrollable Body */}
+              <div className="p-6 space-y-4 overflow-y-auto flex-1">
+                {/* Row 1: Full Name */}
                 <div>
-                  <label className="block text-[10px] text-muted-teal uppercase font-mono mb-1 font-bold">{isRtl ? 'القسم الرياضي:' : 'Sporting Division:'}</label>
-                  <div className="grid grid-cols-2 gap-1">
+                  <label className="block text-xs text-muted-teal mb-1.5 font-semibold">
+                    {isRtl ? 'اسم المدرب الثلاثي' : 'Coach Full Name'}
+                  </label>
+                  <input
+                    id="fld-trainer-name"
+                    type="text"
+                    required
+                    placeholder={isRtl ? 'كابتن أحمد خالد' : 'e.g. Coach Ahmed Khaled'}
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    className="w-full h-10 bg-[#151c22] border border-muted-teal/25 rounded-xl px-3.5 text-white text-sm focus:outline-none focus:border-primary"
+                  />
+                </div>
+
+                {/* Row 2: Division & Salary */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs text-muted-teal mb-1.5 font-semibold">
+                      {isRtl ? 'القسم الرياضي' : 'Sporting Division'}
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setFormData({ ...formData, gender: 'male' })}
+                        className={`h-10 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
+                          formData.gender === 'male'
+                            ? 'border-blue-400 text-blue-200 bg-blue-500/15'
+                            : 'border-muted-teal/20 text-light-gray bg-[#151c22] hover:border-muted-teal/40'
+                        }`}
+                      >
+                        {isRtl ? 'رجال' : 'Men'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setFormData({ ...formData, gender: 'female' })}
+                        className={`h-10 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
+                          formData.gender === 'female'
+                            ? 'border-pink-400 text-pink-200 bg-pink-500/15'
+                            : 'border-muted-teal/20 text-light-gray bg-[#151c22] hover:border-muted-teal/40'
+                        }`}
+                      >
+                        {isRtl ? 'نساء' : 'Women'}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs text-muted-teal mb-1.5 font-semibold">
+                      {isRtl ? 'الراتب الشهري (ج.م)' : 'Salary (EGP)'}
+                    </label>
+                    <input
+                      id="fld-trainer-salary"
+                      type="number"
+                      required
+                      min={0}
+                      translate="no"
+                      dir="ltr"
+                      value={formData.salary}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          salary: e.target.value === '' ? '' : parseInt(e.target.value, 10),
+                        })
+                      }
+                      onFocus={(e) => e.target.select()}
+                      className="w-full h-10 bg-[#151c22] border border-muted-teal/25 rounded-xl px-3.5 text-white text-sm text-center tabular-nums focus:outline-none focus:border-primary"
+                    />
+                  </div>
+                </div>
+
+                {/* Row 3: Passcode */}
+                <div>
+                  <label className="block text-xs text-muted-teal mb-1.5 font-semibold">
+                    {isRtl ? 'كلمة مرور المدرب للدخول' : 'Trainer Personal Passcode'}
+                  </label>
+                  <input
+                    id="fld-trainer-password"
+                    type="text"
+                    dir="ltr"
+                    placeholder={isRtl ? '1234' : 'e.g. 5566'}
+                    value={formData.password}
+                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                    className="w-full h-10 bg-[#151c22] border border-muted-teal/25 rounded-xl px-3.5 text-white text-sm tracking-widest text-center tabular-nums focus:outline-none focus:border-primary"
+                  />
+                </div>
+
+                {/* Row 4: Shift Hours */}
+                <div className="grid grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs text-muted-teal mb-1.5 font-semibold">
+                      {isRtl ? 'بداية الوردية' : 'Shift Start'}
+                    </label>
+                    <input
+                      id="fld-trainer-start"
+                      type="time"
+                      required
+                      dir="ltr"
+                      value={formData.shiftStart}
+                      onChange={(e) => setFormData({ ...formData, shiftStart: e.target.value })}
+                      className="w-full h-10 bg-[#151c22] border border-muted-teal/25 rounded-xl px-3 text-white text-sm text-center tabular-nums focus:outline-none focus:border-primary"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-muted-teal mb-1.5 font-semibold">
+                      {isRtl ? 'نهاية الوردية' : 'Shift End'}
+                    </label>
+                    <input
+                      id="fld-trainer-end"
+                      type="time"
+                      required
+                      dir="ltr"
+                      value={formData.shiftEnd}
+                      onChange={(e) => setFormData({ ...formData, shiftEnd: e.target.value })}
+                      className="w-full h-10 bg-[#151c22] border border-muted-teal/25 rounded-xl px-3 text-white text-sm text-center tabular-nums focus:outline-none focus:border-primary"
+                    />
+                  </div>
+                </div>
+
+                {/* Row 5: Coach Barcode */}
+                <div>
+                  <label className="block text-xs text-muted-teal mb-1.5 font-semibold">
+                    {isRtl ? 'كود الباركود للمدرب' : 'Coach Barcode ID'}
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      id="fld-trainer-barcode"
+                      type="text"
+                      dir="ltr"
+                      value={formData.barcode}
+                      onChange={(e) => setFormData({ ...formData, barcode: e.target.value.toUpperCase() })}
+                      placeholder="T123456"
+                      className="flex-1 h-10 bg-[#151c22] border border-muted-teal/25 rounded-xl px-3.5 text-white text-sm text-center font-bold tracking-wider tabular-nums focus:outline-none focus:border-primary"
+                    />
                     <button
                       type="button"
-                      onClick={() => setFormData({ ...formData, gender: 'male' })}
-                      className={`flex items-center justify-center py-1 px-1 border rounded-lg cursor-pointer transition-all duration-150 text-[11px] ${
-                        formData.gender === 'male' 
-                          ? 'border-blue-400 text-white bg-blue-500/10 font-bold' 
-                          : 'border-muted-teal/15 text-light-gray bg-black/25 hover:border-muted-teal/35'
-                      }`}
+                      onClick={() => setFormData({ ...formData, barcode: generateUniqueBarcode('T') })}
+                      title={isRtl ? 'توليد باركود جديد' : 'Generate new barcode'}
+                      className="h-10 w-10 shrink-0 flex items-center justify-center bg-[#151c22] hover:bg-primary/15 border border-muted-teal/25 hover:border-primary/40 rounded-xl text-primary cursor-pointer transition-colors"
                     >
-                      <span>{isRtl ? 'رجال' : 'Men'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setFormData({ ...formData, gender: 'female' })}
-                      className={`flex items-center justify-center py-1 px-1 border rounded-lg cursor-pointer transition-all duration-150 text-[11px] ${
-                        formData.gender === 'female' 
-                          ? 'border-pink-400 text-white bg-pink-500/10 font-bold' 
-                          : 'border-muted-teal/15 text-light-gray bg-black/25 hover:border-muted-teal/35'
-                      }`}
-                    >
-                      <span>{isRtl ? 'نساء' : 'Women'}</span>
+                      <RefreshCw className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-[10px] text-muted-teal uppercase font-mono mb-1 font-bold">{isRtl ? 'الراتب الشهري:' : 'Salary (EGP):'}</label>
-                  <input
-                    id="fld-trainer-salary"
-                    type="number"
-                    required
-                    min={0}
-                    translate="no"
-                    dir="ltr"
-                    value={formData.salary}
-                    onChange={(e) => setFormData({ ...formData, salary: e.target.value === '' ? '' : parseInt(e.target.value, 10) })}
-                    onFocus={(e) => e.target.select()}
-                    className="w-full bg-black/40 border border-muted-teal/25 rounded-lg px-2 py-1 text-white text-xs focus:outline-none focus:border-primary font-mono text-center notranslate dir-ltr"
-                  />
+                {/* Row 6: Salary Dispatched Switch */}
+                <div className="bg-[#151c22] px-4 py-3 border border-muted-teal/15 rounded-xl flex items-center justify-between gap-3">
+                  <div>
+                    <h4 className="text-xs font-bold text-white">
+                      {isRtl ? 'تم تسليم الراتب لهذا الشهر؟' : 'Salary paid this month?'}
+                    </h4>
+                    <p className="text-[11px] text-muted-teal mt-0.5">
+                      {isRtl ? 'يحدّث إجمالي المصروفات والأرصدة تلقائياً' : 'Updates payroll balance totals'}
+                    </p>
+                  </div>
+                  <button
+                    id="btn-toggle-salary-modal"
+                    type="button"
+                    onClick={() => setFormData((prev) => ({ ...prev, salaryPaid: !prev.salaryPaid }))}
+                    className="cursor-pointer shrink-0 transition-transform active:scale-95"
+                  >
+                    {formData.salaryPaid ? (
+                      <ToggleRight className="w-9 h-9 text-primary" />
+                    ) : (
+                      <ToggleLeft className="w-9 h-9 text-muted-teal" />
+                    )}
+                  </button>
                 </div>
               </div>
 
-              {/* Row 3: Passcode */}
-              <div>
-                <label className="block text-[10px] text-muted-teal uppercase font-mono mb-0.5 font-bold">{isRtl ? 'كلمة المرور الخاصة بالكابتن للدخول:' : 'Trainer Personal Passcode:'}</label>
-                <input
-                  id="fld-trainer-password"
-                  type="text"
-                  placeholder={isRtl ? 'أدخل كلمة مرور مثل 1234...' : 'e.g. 5566'}
-                  value={formData.password}
-                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                  className="w-full bg-black/40 border border-muted-[#C4D600]/25 rounded-lg px-3 py-1 text-white font-mono text-xs tracking-widest text-center focus:outline-none focus:border-primary"
-                />
-              </div>
-
-              {/* Row 4: Shift Clock Hours side-by-side */}
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-[10px] text-muted-teal uppercase font-mono mb-0.5 font-bold">{isRtl ? 'بداية الدوام الشفت:' : 'Shift Clock Start:'}</label>
-                  <input
-                    id="fld-trainer-start"
-                    type="time"
-                    required
-                    value={formData.shiftStart}
-                    onChange={(e) => setFormData({ ...formData, shiftStart: e.target.value })}
-                    className="w-full bg-black/40 border border-muted-teal/25 rounded-lg px-2 py-1 text-white text-xs focus:outline-none focus:border-primary font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[10px] text-muted-teal uppercase font-mono mb-0.5 font-bold">{isRtl ? 'نهاية دوام الشفت:' : 'Shift Clock End:'}</label>
-                  <input
-                    id="fld-trainer-end"
-                    type="time"
-                    required
-                    value={formData.shiftEnd}
-                    onChange={(e) => setFormData({ ...formData, shiftEnd: e.target.value })}
-                    className="w-full bg-black/40 border border-[#C4D600]/25 rounded-lg px-2 py-1 text-white text-xs focus:outline-none focus:border-primary font-mono"
-                  />
-                </div>
-              </div>
-
-              {/* Row 5: Salary Dispatched Switch */}
-              <div className="bg-slate-gray/10 p-2.5 border border-muted-teal/10 rounded-lg flex items-center justify-between">
-                <div>
-                  <h4 className="text-[11px] font-bold text-white">{isRtl ? 'تم تسليم الراتب لهذا الشهر؟' : 'Has cleared salary this month?'}</h4>
-                  <p className="text-[9px] text-muted-teal mt-0.5">{isRtl ? 'سيتحكم في ميزانية الصرف الفوري والأرصدة' : 'Controls real-time budget balances'}</p>
-                </div>
-                <button
-                  id="btn-toggle-salary-modal"
-                  type="button"
-                  onClick={() => setFormData(prev => ({ ...prev, salaryPaid: !prev.salaryPaid }))}
-                  className="text-primary hover:scale-105 active:scale-95 transition-all text-xs cursor-pointer font-black"
-                >
-                  {formData.salaryPaid ? (
-                    <ToggleRight className="w-8 h-8 text-[#C4D600]" />
-                  ) : (
-                    <ToggleLeft className="w-8 h-8 text-muted-teal" />
-                  )}
-                </button>
-              </div>
-
-              {/* Form Actions */}
-              <div className="flex justify-end gap-2 pt-2 border-t border-muted-teal/15 mt-2">
+              {/* Sticky Footer */}
+              <div className="flex items-center justify-end gap-2.5 px-6 py-4 border-t border-muted-teal/15 bg-[#1a2229] shrink-0">
                 <button
                   id="btn-cancel-trainer"
                   type="button"
@@ -492,16 +696,18 @@ export default function TrainersView({ role, lang, trainers, attendance, schedul
                     setShowAddModal(false);
                     setEditingTrainer(null);
                   }}
-                  className="px-3.5 py-1 bg-slate-gray text-white font-bold text-xs uppercase tracking-wider rounded-lg hover:bg-slate-gray/80 transition-all cursor-pointer"
+                  className="h-10 px-5 bg-slate-gray hover:bg-slate-gray/80 text-white font-bold text-xs rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                 >
-                  {isRtl ? 'إلغاء' : 'Cancel'}
+                  <X className="w-4 h-4" />
+                  <span>{isRtl ? 'إلغاء' : 'Cancel'}</span>
                 </button>
                 <button
                   id="btn-save-trainer"
                   type="submit"
-                  className="px-4 py-1 bg-primary text-black font-extrabold text-xs uppercase tracking-widest rounded-lg hover:opacity-95 transition-all cursor-pointer"
+                  className="h-10 px-6 bg-primary text-black font-bold text-xs rounded-xl hover:opacity-90 transition-opacity cursor-pointer flex items-center justify-center gap-1.5"
                 >
-                  {isRtl ? 'حفظ البيانات' : 'Save Details'}
+                  <Check className="w-4 h-4 stroke-[2.5]" />
+                  <span>{isRtl ? 'حفظ البيانات' : 'Save Details'}</span>
                 </button>
               </div>
             </form>
@@ -511,29 +717,29 @@ export default function TrainersView({ role, lang, trainers, attendance, schedul
 
       {/* Delete Confirmation Dialogue */}
       {trainerToDelete && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/85 flex items-center justify-center p-4">
-          <div className="bg-dark-charcoal border border-red-500/30 max-w-md w-full rounded-2xl p-6 shadow-2xl relative">
-            <h3 className="text-lg font-black text-red-400 uppercase tracking-wider mb-2 flex items-center gap-2">
-              <span className="w-2.5 h-6 bg-red-500 rounded-full inline-block"></span>
+        <div className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-3 sm:p-4" dir={isRtl ? 'rtl' : 'ltr'}>
+          <div className="bg-dark-charcoal border border-red-500/30 max-w-md w-full max-h-[90dvh] overflow-y-auto rounded-2xl p-5 sm:p-6 shadow-2xl relative">
+            <h3 className="text-base sm:text-lg font-black text-red-400 uppercase tracking-wider mb-2 flex items-center gap-2">
+              <span className="w-2.5 h-6 bg-red-500 rounded-full inline-block shrink-0"></span>
               {isRtl ? 'حذف سجل الكابتن نهائياً؟' : 'Decommission Trainer Profile?'}
             </h3>
-            <p className="text-sm text-light-gray mb-6 leading-relaxed">
+            <p className="text-sm text-light-gray mb-5 leading-relaxed">
               {isRtl 
                 ? `هل أنت متأكد من إلغاء وحذف المدرب "${trainerToDelete.name}" من النظام بشكل نهائي وتحرير الراتب؟ سيتم إلغاء تعيينه من كافة حصة التدريبات كذلك.`
                 : `Are you sure you want to permanently delete coach "${trainerToDelete.name}"? This action will remove their payroll entries and dissolve their agenda assignments.`}
             </p>
-            <div className="flex justify-end gap-3 pt-4 border-t border-muted-teal/15">
+            <div className="grid grid-cols-2 sm:flex sm:justify-end gap-2.5 pt-4 border-t border-muted-teal/15">
               <button
                 id="btn-cancel-del-tr"
                 onClick={() => setTrainerToDelete(null)}
-                className="px-4 py-2 bg-slate-gray text-white font-bold text-xs uppercase tracking-wider rounded-xl hover:bg-slate-gray/80 transition-all cursor-pointer"
+                className="h-10 px-4 bg-slate-gray text-white font-bold text-xs uppercase tracking-wider rounded-xl hover:bg-slate-gray/80 transition-all cursor-pointer"
               >
                 {isRtl ? 'تراجع' : 'Abort'}
               </button>
               <button
                 id="btn-confirm-del-tr"
                 onClick={confirmDelete}
-                className="px-4 py-2 bg-red-600 text-white font-extrabold text-xs uppercase tracking-widest rounded-xl hover:bg-red-500 transition-all cursor-pointer"
+                className="h-10 px-4 bg-red-600 text-white font-extrabold text-xs uppercase tracking-widest rounded-xl hover:bg-red-500 transition-all cursor-pointer"
               >
                 {isRtl ? 'نعم، احذف السجل' : 'Delete Now'}
               </button>
@@ -544,13 +750,13 @@ export default function TrainersView({ role, lang, trainers, attendance, schedul
 
       {/* INDIVIDUAL TRAINER PRINT REPORT MODAL */}
       {selectedReportTrainer && (
-        <div className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="w-full max-w-3xl bg-dark-charcoal border-2 border-[#C4D600]/40 rounded-3xl p-6 md:p-8 space-y-6 shadow-2xl max-h-[90vh] overflow-y-auto relative text-white">
+        <div className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto" dir={isRtl ? 'rtl' : 'ltr'}>
+          <div className="w-full max-w-3xl bg-dark-charcoal border-2 border-[#C4D600]/40 rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 space-y-5 sm:space-y-6 shadow-2xl max-h-[92dvh] overflow-y-auto relative text-white">
             
             <button
               id="btn-close-tr-rep"
               onClick={() => setSelectedReportTrainer(null)}
-              className="absolute top-5 right-5 hover:scale-110 p-2 text-muted-teal hover:text-white transition-all cursor-pointer bg-black/40 rounded-full"
+              className="absolute top-3.5 end-3.5 sm:top-5 sm:end-5 hover:scale-110 p-2 text-muted-teal hover:text-white transition-all cursor-pointer bg-black/40 rounded-full z-10"
             >
               <X className="w-5 h-5" />
             </button>
@@ -728,6 +934,15 @@ export default function TrainersView({ role, lang, trainers, attendance, schedul
 
           </div>
         </div>
+      )}
+
+      {/* Trainer Barcode Card Modal */}
+      {barcodeCardItems && (
+        <BarcodeCardModal
+          lang={lang}
+          items={barcodeCardItems}
+          onClose={() => setBarcodeCardItems(null)}
+        />
       )}
 
     </div>

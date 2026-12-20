@@ -97,29 +97,27 @@ body {
   color: #F1F5F9 !important;
 }
 
-/* Make sure all form controls look magnificent with professional Cairo font and weight */
+/* Make sure all form controls look clean and readable with Cairo font */
 input, select, textarea {
   font-family: "Cairo", "Tajawal", "Inter", sans-serif !important;
-  font-weight: 600 !important; /* Extremely high readability and premium professional feel */
-  background-color: #192026 !important;
-  border: 1px solid rgba(138, 156, 168, 0.35) !important;
-  color: #FFFFFF !important;
-  border-radius: 0.875rem !important; /* Slightly rounder */
-  padding: 0.85rem 1.1rem !important; /* Generous comfortable padding */
-  font-size: 0.95rem !important; /* Readable professional size, perfect for Cairo scale */
-  line-height: 1.4 !important;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  font-weight: 600;
+  background-color: #192026;
+  border: 1px solid rgba(138, 156, 168, 0.3);
+  color: #FFFFFF;
+  border-radius: 0.75rem;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-/* Force Cairo font inside inputs/selects/textareas even if styled with .font-mono class in templates */
+/* Keep Cairo font inside inputs/selects/textareas even if styled with .font-mono */
 input.font-mono, 
 select.font-mono, 
 textarea.font-mono,
 input[type="date"],
 input[type="time"] {
   font-family: "Cairo", "Tajawal", "Inter", sans-serif !important;
-  font-weight: 600 !important;
-  font-size: 0.95rem !important;
 }
 
 input:focus, select:focus, textarea:focus {
@@ -198,6 +196,16 @@ svg line {
 }
 svg text {
   fill: #A3B5C0 !important;
+}
+.barcode-print-box svg text {
+  fill: #0f172a !important;
+  font-family: monospace !important;
+}
+.barcode-print-box svg rect {
+  fill: #0f172a;
+}
+.barcode-print-box svg > rect:first-of-type {
+  fill: #ffffff !important;
 }
 
 /* Refined custom scrollbars */
@@ -549,5 +557,34 @@ svg text {
   /* Prevent row splitting inside printsheets */
   tr, td, th {
     page-break-inside: avoid !important;
+  }
+
+  /* Barcode ID cards printing: crisp 2-column grid with pure white barcode strip */
+  #barcode-cards-printable-area {
+    background: #FFFFFF !important;
+    padding: 0.4cm !important;
+    overflow: visible !important;
+  }
+  .barcode-id-card {
+    background: #182026 !important;
+    border: 2px solid #0f172a !important;
+    border-radius: 12px !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    overflow: hidden !important;
+  }
+  .barcode-print-box,
+  .barcode-print-box svg {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+  }
+  .barcode-print-box svg rect {
+    fill: #0f172a !important;
+  }
+  .barcode-print-box svg > rect:first-of-type {
+    fill: #FFFFFF !important;
+  }
+  .barcode-print-box svg text {
+    fill: #0f172a !important;
   }
 }

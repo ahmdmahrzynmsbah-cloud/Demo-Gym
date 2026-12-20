@@ -267,10 +267,10 @@ pause
     <div className="space-y-6 max-w-5xl mx-auto" dir={isRtl ? 'rtl' : 'ltr'}>
       
       {/* Upper header action banner */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 border-b border-muted-teal/15 pb-6">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 border-b border-muted-teal/15 pb-5 sm:pb-6">
         <div>
-          <h2 className="text-3xl font-black text-white uppercase tracking-wider flex items-center gap-3">
-            <span className="w-2.5 h-8 bg-primary rounded-full inline-block"></span>
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-white uppercase tracking-wider flex items-center gap-2.5 sm:gap-3">
+            <span className="w-2 sm:w-2.5 h-6 sm:h-8 bg-primary rounded-full inline-block shrink-0"></span>
             {isRtl ? 'إعدادات النظام والتحكم' : 'System Settings & Control'}
           </h2>
           <p className="text-xs text-muted-teal font-medium mt-1">
@@ -306,7 +306,7 @@ pause
       <form onSubmit={handleSave} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         
         {/* CARD 1: Gym Brand Options */}
-        <div className="bg-slate-gray/30 rounded-3xl p-6 md:p-8 border border-muted-teal/15 space-y-6">
+        <div className="bg-slate-gray/30 rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 border border-muted-teal/15 space-y-5 sm:space-y-6">
           <div className="flex items-center gap-3 pb-3 border-b border-muted-teal/15">
             <div className="p-2.5 bg-primary/10 rounded-xl text-primary">
               <ImageIcon className="w-6 h-6" />
@@ -362,14 +362,14 @@ pause
               
               {settings.logoUrl ? (
                 // Loaded thumbnail layout
-                <div className="bg-black/40 border border-[#C4D600]/45 rounded-2xl p-4 flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
+                <div className="bg-black/40 border border-[#C4D600]/45 rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
                     <img 
                       src={settings.logoUrl} 
                       alt="Logo preview" 
-                      className="w-24 h-24 rounded-2xl object-contain border border-muted-teal/20 p-0.5" style={{ mixBlendMode: 'lighten' }}
+                      className="w-16 h-16 sm:w-24 sm:h-24 rounded-2xl object-contain border border-muted-teal/20 p-0.5 shrink-0" style={{ mixBlendMode: 'lighten' }}
                     />
-                    <div>
+                    <div className="min-w-0">
                       <h4 className="text-xs font-bold text-white">{isRtl ? 'تم رفع الشعار المخصص نجاحاً' : 'Custom Brand Logo Loaded'}</h4>
                       <p className="text-[10px] text-[#C4D600] mt-0.5">{isRtl ? 'ساري في جميع الشاشات' : 'Applied across all system interfaces'}</p>
                     </div>
@@ -420,7 +420,7 @@ pause
         </div>
 
         {/* CARD 2: Staff Passcodes Security */}
-        <div className="bg-slate-gray/30 rounded-3xl p-6 md:p-8 border border-muted-teal/15 space-y-6 flex flex-col justify-between">
+        <div className="bg-slate-gray/30 rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 border border-muted-teal/15 space-y-5 sm:space-y-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-3 pb-3 border-b border-muted-teal/15">
               <div className="p-2.5 bg-primary/10 rounded-xl text-primary">
@@ -499,7 +499,7 @@ pause
         </div>
 
         {/* CARD 2.5: Individual Trainer Passwords */}
-        <div className="bg-slate-gray/30 rounded-3xl p-6 md:p-8 border border-muted-teal/15 space-y-6">
+        <div className="bg-slate-gray/30 rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 border border-muted-teal/15 space-y-5 sm:space-y-6">
           <div>
             <div className="flex items-center gap-3 pb-3 border-b border-muted-teal/15">
               <div className="p-2.5 bg-primary/10 rounded-xl text-primary">
@@ -557,7 +557,7 @@ pause
 
 
         {/* CARD 3: Desktop & App Install Control Center */}
-        <div className="lg:col-span-2 bg-[#0e161c] rounded-3xl p-6 md:p-8 border border-muted-teal/15 space-y-6">
+        <div className="lg:col-span-2 bg-[#0e161c] rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 border border-muted-teal/15 space-y-5 sm:space-y-6">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4 border-b border-muted-teal/10">
             <div className="flex items-center gap-3">
               <div className="p-3 bg-primary/10 rounded-2xl text-primary">
@@ -639,7 +639,7 @@ pause
           </div>
 
           {/* Windows EXE Installer & Full Offline Operation Control Center */}
-          <div className="bg-black/30 rounded-2xl p-6 border border-primary/25 space-y-5">
+          <div className="bg-black/30 rounded-2xl p-4 sm:p-6 border border-primary/25 space-y-4 sm:space-y-5">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-muted-teal/10">
               <div className="flex items-start gap-3">
                 <div className="p-3 bg-primary/10 rounded-xl text-primary mt-0.5">
@@ -727,7 +727,7 @@ pause
         </div>
 
         {/* CARD 4: Database Backups & Recovery Control */}
-        <div className="lg:col-span-2 bg-[#0e161c] rounded-3xl p-6 md:p-8 border border-muted-teal/15 space-y-6">
+        <div className="lg:col-span-2 bg-[#0e161c] rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 border border-muted-teal/15 space-y-5 sm:space-y-6">
           <div className="flex items-center gap-3 pb-4 border-b border-muted-teal/10">
             <div className="p-3 bg-emerald-500/10 rounded-2xl text-emerald-400">
               <Database className="w-7 h-7" />
@@ -836,7 +836,7 @@ pause
 
 
         {/* DANGER ZONE: Wipe / Factory Reset */}
-        <div className="lg:col-span-2 bg-[#1c0e0e]/40 rounded-3xl p-6 md:p-8 border border-red-500/20 space-y-6">
+        <div className="lg:col-span-2 bg-[#1c0e0e]/40 rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 border border-red-500/20 space-y-5 sm:space-y-6">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4 border-b border-red-500/10">
             <div className="flex items-center gap-3">
               <div className="p-3 bg-red-500/10 rounded-2xl text-red-500">
@@ -929,7 +929,7 @@ pause
                       setWipeError(isRtl ? 'فشل عملية مسح وتصفير قاعدة البيانات المحلية.' : 'Wipe database operation crashed.');
                     }
                   }}
-                  className="px-5 py-3 bg-red-650 hover:bg-red-700 text-white font-black text-xs uppercase rounded-xl animate-pulse cursor-pointer transition-all flex items-center justify-center gap-1.5 w-full sm:w-auto"
+                  className="px-5 py-3 bg-red-600 hover:bg-red-700 text-white font-black text-xs uppercase rounded-xl animate-pulse cursor-pointer transition-all flex items-center justify-center gap-1.5 w-full sm:w-auto"
                 >
                   <Trash2 className="w-4 h-4 text-white" />
                   <span>{isRtl ? 'نعم، قم بتصفير الجيم بالكامل الآن!' : 'Yes, Wipe Everything Now!'}</span>
@@ -952,7 +952,7 @@ pause
           <button
             id="btn-settings-save"
             type="submit"
-            className="px-8 py-4 bg-primary text-black font-black uppercase text-xs md:text-sm rounded-2xl shadow-xl hover:scale-[1.02] hover:opacity-95 transition-all cursor-pointer flex items-center gap-2"
+            className="w-full sm:w-auto px-8 py-3.5 sm:py-4 bg-primary text-black font-black uppercase text-xs md:text-sm rounded-2xl shadow-xl hover:opacity-95 transition-all cursor-pointer flex items-center justify-center gap-2"
           >
             <Save className="w-5 h-5" />
             <span>{isRtl ? 'حفظ وتطبيق الخيارات فوراً' : 'Save & Publish Changes'}</span>
