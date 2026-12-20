@@ -667,6 +667,56 @@ export default function AttendanceView({
     }
   };
 
+  const processBarcodeScanRef = useRef(processBarcodeScan);
+  processBarcodeScanRef.current = processBarcodeScan;
+
+  // Global USB / Bluetooth keyboard-wedge barcode scanner listener
+  // Captures rapid scanner bursts even when focus is outside the input field
+  useEffect(() => {
+    let buffer = '';
+    let lastKeyTime = 0;
+
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      const isBarcodeField = target?.id === 'fld-barcode-scan-input';
+
+      // Don't hijack typing in other inputs, textareas, or selects
+      if (!isBarcodeField && (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable)) {
+        return;
+      }
+
+      // If focus is inside the barcode input itself, let the form submit naturally
+      if (isBarcodeField) return;
+
+      const now = Date.now();
+      if (now - lastKeyTime > 90) {
+        buffer = '';
+      }
+      lastKeyTime = now;
+
+      if (e.key === 'Enter' || e.key === 'Tab') {
+        if (buffer.length >= 4) {
+          e.preventDefault();
+          const scanned = buffer;
+          buffer = '';
+          processBarcodeScanRef.current(scanned);
+        } else {
+          buffer = '';
+        }
+        return;
+      }
+
+      if (e.key.length === 1) {
+        buffer += e.key;
+      }
+    };
+
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, []);
+
   const handleBarcodeFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!barcodeInput.trim()) return;
@@ -997,6 +1047,9 @@ export default function AttendanceView({
               id="fld-barcode-scan-input"
               type="text"
               autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              lang="en"
               autoFocus
               value={barcodeInput}
               onChange={(e) => setBarcodeInput(e.target.value)}

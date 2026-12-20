@@ -12,10 +12,10 @@ interface BarcodeSvgProps {
 
 export default function BarcodeSvg({
   value,
-  height = 46,
-  width = 1.8,
+  height = 52,
+  width = 2.0,
   displayValue = true,
-  fontSize = 12,
+  fontSize = 13,
   className = '',
 }: BarcodeSvgProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -25,7 +25,7 @@ export default function BarcodeSvg({
     try {
       JsBarcode(svgRef.current, value, {
         format: 'CODE128',
-        lineColor: '#0f172a',
+        lineColor: '#000000',
         background: '#ffffff',
         width,
         height,
@@ -33,8 +33,10 @@ export default function BarcodeSvg({
         fontSize,
         fontOptions: 'bold',
         font: 'monospace',
-        margin: 8,
-        textMargin: 4,
+        margin: 18,
+        marginLeft: 20,
+        marginRight: 20,
+        textMargin: 5,
       });
     } catch (err) {
       console.error('Barcode render error:', err);
@@ -43,7 +45,7 @@ export default function BarcodeSvg({
 
   return (
     <div
-      className={`barcode-print-box inline-flex items-center justify-center bg-white rounded-lg p-1.5 overflow-hidden ${className}`}
+      className={`barcode-print-box inline-flex items-center justify-center bg-white rounded-lg px-2.5 py-1.5 overflow-hidden ${className}`}
       dir="ltr"
     >
       <svg ref={svgRef} className="max-w-full h-auto block" />

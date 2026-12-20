@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { realmDB } from './lib/realm';
+import { processPendingMutations } from './lib/firebaseSync';
 import { translations } from './lib/translations';
 import { Member, Trainer, AttendanceRecord, ShiftSchedule, Product, Sale, Equipment, AppNotification, UserRole } from './types';
 
@@ -78,6 +79,7 @@ export default function App() {
   const handleManualRefresh = () => {
     setIsRefreshing(true);
     setDbStateTick(prev => prev + 1);
+    processPendingMutations().catch(() => {});
     const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
     // Simple modern desktop click/success sound generator using Web Audio API
     const osc = audioContext.createOscillator();

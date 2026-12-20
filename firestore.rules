@@ -1,38 +1,343 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // ===============================================================
+    // Helper Functions (Schema & Boundary Validation)
+    // Note: This app uses a shared passcode-based role login stored
+    // in gym_settings/default and gym_trainers rather than Firebase Auth.
+    // All cross-device sync clients must read/write these collections,
+    // so rules strictly validate document IDs, key allowlists, types,
+    // enums, list sizes, and string bounds to block malformed writes.
+    // Review and add Firebase Auth before broad public deployment.
+    // ===============================================================
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[A-Za-z0-9_.:-]+$');
+    }
+
+    function isStr(data, key, maxLen) {
+      return (key in data) && data[key] is string && data[key].size() <= maxLen;
+    }
+
+    function isNonEmptyStr(data, key, maxLen) {
+      return (key in data) && data[key] is string && data[key].size() > 0 && data[key].size() <= maxLen;
+    }
+
+    function isOptStr(data, key, maxLen) {
+      return !(key in data) || data[key] == null || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isNum(data, key) {
+      return (key in data) && (data[key] is int || data[key] is float);
+    }
+
+    function isOptNum(data, key) {
+      return !(key in data) || data[key] == null || (data[key] is int || data[key] is float);
+    }
+
+    function isBool(data, key) {
+      return (key in data) && data[key] is bool;
+    }
+
+    function isOptBool(data, key) {
+      return !(key in data) || data[key] == null || data[key] is bool;
+    }
+
+    function isOptEnum(data, key, allowed) {
+      return !(key in data) || data[key] == null || (data[key] is string && data[key] in allowed);
+    }
+
+    function isValidHistory(data) {
+      return !('history' in data) || (
+        data.history is map &&
+        data.history.keys().hasOnly(['attendedDates', 'missedDates']) &&
+        (!('attendedDates' in data.history) || (data.history.attendedDates is list && data.history.attendedDates.size() <= 2000)) &&
+        (!('missedDates' in data.history) || (data.history.missedDates is list && data.history.missedDates.size() <= 2000))
+      );
+    }
+
+    function isValidMember(id, d) {
+      return isValidId(id) &&
+        d.keys().hasOnly([
+          'id', 'fullName', 'phone', 'gender', 'subscriptionType',
+          'subscriptionPrice', 'subscriptionCategory', 'startDate',
+          'endDate', 'isActive', 'registrationDate', 'paidAmount',
+          'remainingAmount', 'barcode', 'history'
+        ]) &&
+        isNonEmptyStr(d, 'id', 128) && d.id == id &&
+        isNonEmptyStr(d, 'fullName', 200) &&
+        isStr(d, 'phone', 50) &&
+        isStr(d, 'gender', 16) && d.gender in ['male', 'female'] &&
+        isStr(d, 'subscriptionType', 32) && d.subscriptionType in ['monthly', '3-months', '6-months', '1-year'] &&
+        isOptNum(d, 'subscriptionPrice') &&
+        isOptEnum(d, 'subscriptionCategory', ['regular', 'cardio']) &&
+        isStr(d, 'startDate', 32) &&
+        isStr(d, 'endDate', 32) &&
+        isBool(d, 'isActive') &&
+        isOptStr(d, 'registrationDate', 32) &&
+        isOptNum(d, 'paidAmount') &&
+        isOptNum(d, 'remainingAmount') &&
+        isOptStr(d, 'barcode', 64) &&
+        isValidHistory(d);
+    }
+
+    function isValidTrainer(id, d) {
+      return isValidId(id) &&
+        d.keys().hasOnly([
+          'id', 'name', 'gender', 'shiftStart', 'shiftEnd',
+          'targetShiftStartMinutes', 'salary', 'salaryPaid', 'password', 'barcode'
+        ]) &&
+        isNonEmptyStr(d, 'id', 128) && d.id == id &&
+        isNonEmptyStr(d, 'name', 200) &&
+        isStr(d, 'gender', 16) && d.gender in ['male', 'female'] &&
+        isStr(d, 'shiftStart', 16) &&
+        isStr(d, 'shiftEnd', 16) &&
+        isOptNum(d, 'targetShiftStartMinutes') &&
+        isOptNum(d, 'salary') &&
+        isOptBool(d, 'salaryPaid') &&
+        isOptStr(d, 'password', 128) &&
+        isOptStr(d, 'barcode', 64);
+    }
+
+    function isValidAttendance(id, d) {
+      return isValidId(id) &&
+        d.keys().hasOnly([
+          'id', 'targetId', 'targetType', 'targetName', 'date',
+          'checkInTime', 'checkOutTime', 'genderSection', 'isLate', 'lateMinutes'
+        ]) &&
+        isNonEmptyStr(d, 'id', 128) && d.id == id &&
+        isNonEmptyStr(d, 'targetId', 128) &&
+        isStr(d, 'targetType', 16) && d.targetType in ['member', 'trainer'] &&
+        isStr(d, 'targetName', 200) &&
+        isStr(d, 'date', 32) &&
+        isStr(d, 'checkInTime', 16) &&
+        isOptStr(d, 'checkOutTime', 16) &&
+        isOptEnum(d, 'genderSection', ['male', 'female']) &&
+        isOptBool(d, 'isLate') &&
+        isOptNum(d, 'lateMinutes');
+    }
+
+    function isValidSchedule(id, d) {
+      return isValidId(id) &&
+        d.keys().hasOnly([
+          'id', 'id_schedule', 'genderSection', 'dayOfWeek', 'className',
+          'fromTime', 'toTime', 'assignedTrainerId', 'assignedTrainerName', 'maxCapacity'
+        ]) &&
+        isNonEmptyStr(d, 'id', 128) && d.id == id &&
+        isOptStr(d, 'id_schedule', 128) &&
+        isStr(d, 'genderSection', 16) && d.genderSection in ['male', 'female'] &&
+        isNum(d, 'dayOfWeek') && d.dayOfWeek >= 0 && d.dayOfWeek <= 6 &&
+        isNonEmptyStr(d, 'className', 200) &&
+        isStr(d, 'fromTime', 16) &&
+        isStr(d, 'toTime', 16) &&
+        isOptStr(d, 'assignedTrainerId', 128) &&
+        isOptStr(d, 'assignedTrainerName', 200) &&
+        isNum(d, 'maxCapacity');
+    }
+
+    function isValidProduct(id, d) {
+      return isValidId(id) &&
+        d.keys().hasOnly([
+          'id', 'nameEn', 'nameAr', 'category', 'stockQty',
+          'costPrice', 'retailPrice', 'thresholdQty'
+        ]) &&
+        isNonEmptyStr(d, 'id', 128) && d.id == id &&
+        isStr(d, 'nameEn', 200) &&
+        isStr(d, 'nameAr', 200) &&
+        isStr(d, 'category', 100) &&
+        isNum(d, 'stockQty') &&
+        isNum(d, 'costPrice') &&
+        isNum(d, 'retailPrice') &&
+        isNum(d, 'thresholdQty');
+    }
+
+    function isValidSale(id, d) {
+      return isValidId(id) &&
+        d.keys().hasOnly([
+          'id', 'productId', 'productName', 'qty', 'totalCostPrice',
+          'totalRetailPrice', 'profit', 'date', 'soldBy', 'genderSection'
+        ]) &&
+        isNonEmptyStr(d, 'id', 128) && d.id == id &&
+        isNonEmptyStr(d, 'productId', 128) &&
+        isStr(d, 'productName', 200) &&
+        isNum(d, 'qty') &&
+        isNum(d, 'totalCostPrice') &&
+        isNum(d, 'totalRetailPrice') &&
+        isNum(d, 'profit') &&
+        isStr(d, 'date', 32) &&
+        isStr(d, 'soldBy', 120) &&
+        isStr(d, 'genderSection', 16) && d.genderSection in ['male', 'female'];
+    }
+
+    function isValidEquipment(id, d) {
+      return isValidId(id) &&
+        d.keys().hasOnly([
+          'id', 'name', 'purchaseDate', 'lastMaintenanceDate',
+          'status', 'repairCost', 'notes', 'category'
+        ]) &&
+        isNonEmptyStr(d, 'id', 128) && d.id == id &&
+        isNonEmptyStr(d, 'name', 200) &&
+        isStr(d, 'purchaseDate', 32) &&
+        isStr(d, 'lastMaintenanceDate', 32) &&
+        isStr(d, 'status', 32) && d.status in ['Operational', 'Under Repair', 'Out of Service'] &&
+        isNum(d, 'repairCost') &&
+        isOptStr(d, 'notes', 1000) &&
+        isOptEnum(d, 'category', ['maintenance', 'purchase']);
+    }
+
+    function isValidSettings(id, d) {
+      return id == 'default' &&
+        d.keys().hasOnly([
+          'appName', 'tagline', 'adminPasscode', 'maleTrainerPasscode', 'femaleTrainerPasscode',
+          'logoUrl',
+          'pricingRegularMonthly', 'pricingRegular3Months', 'pricingRegular6Months', 'pricingRegular1Year',
+          'pricingCardioMonthly', 'pricingCardio3Months', 'pricingCardio6Months', 'pricingCardio1Year',
+          'pricingSession1', 'pricingSession4', 'pricingSession8', 'pricingSession12',
+          'pricingSessionKids', 'pricingSessionAdults',
+          'trainerAnnouncement', 'trainerAnnouncementEnabled', 'trainerAnnouncementVersion'
+        ]) &&
+        isNonEmptyStr(d, 'appName', 120) &&
+        isStr(d, 'tagline', 200) &&
+        isNonEmptyStr(d, 'adminPasscode', 128) &&
+        isNonEmptyStr(d, 'maleTrainerPasscode', 128) &&
+        isNonEmptyStr(d, 'femaleTrainerPasscode', 128) &&
+        isOptStr(d, 'logoUrl', 900000) &&
+        isOptNum(d, 'pricingRegularMonthly') &&
+        isOptNum(d, 'pricingRegular3Months') &&
+        isOptNum(d, 'pricingRegular6Months') &&
+        isOptNum(d, 'pricingRegular1Year') &&
+        isOptNum(d, 'pricingCardioMonthly') &&
+        isOptNum(d, 'pricingCardio3Months') &&
+        isOptNum(d, 'pricingCardio6Months') &&
+        isOptNum(d, 'pricingCardio1Year') &&
+        isOptNum(d, 'pricingSession1') &&
+        isOptNum(d, 'pricingSession4') &&
+        isOptNum(d, 'pricingSession8') &&
+        isOptNum(d, 'pricingSession12') &&
+        isOptNum(d, 'pricingSessionKids') &&
+        isOptNum(d, 'pricingSessionAdults') &&
+        isOptStr(d, 'trainerAnnouncement', 1000) &&
+        isOptBool(d, 'trainerAnnouncementEnabled') &&
+        isOptNum(d, 'trainerAnnouncementVersion');
+    }
+
+    function isValidLog(id, d) {
+      return isValidId(id) &&
+        d.keys().hasOnly(['id', 'timestamp', 'actionAr', 'actionEn', 'category']) &&
+        isNonEmptyStr(d, 'id', 128) && d.id == id &&
+        isStr(d, 'timestamp', 40) &&
+        isStr(d, 'actionAr', 2000) &&
+        isStr(d, 'actionEn', 2000) &&
+        isStr(d, 'category', 32) &&
+        d.category in ['member', 'subscription', 'product', 'sale', 'attendance', 'trainer', 'system', 'settings', 'equipment', 'session'];
+    }
+
+    function isValidNotification(id, d) {
+      return isValidId(id) &&
+        d.keys().hasOnly(['id', 'type', 'titleEn', 'titleAr', 'messageEn', 'messageAr', 'createdAt', 'isRead']) &&
+        isNonEmptyStr(d, 'id', 128) && d.id == id &&
+        isStr(d, 'type', 32) &&
+        d.type in ['subscription_expiry', 'low_stock', 'trainer_tardiness', 'weekly_backup', 'daily_backup', 'monthly_backup'] &&
+        isStr(d, 'titleEn', 300) &&
+        isStr(d, 'titleAr', 300) &&
+        isStr(d, 'messageEn', 1500) &&
+        isStr(d, 'messageAr', 1500) &&
+        isStr(d, 'createdAt', 64) &&
+        isBool(d, 'isRead');
+    }
+
+    function isValidSession(id, d) {
+      return isValidId(id) &&
+        d.keys().hasOnly([
+          'id', 'fullName', 'phone', 'sessionsCount', 'genderSection',
+          'registrationDate', 'notes', 'price', 'sessionType'
+        ]) &&
+        isNonEmptyStr(d, 'id', 128) && d.id == id &&
+        isNonEmptyStr(d, 'fullName', 200) &&
+        isStr(d, 'phone', 50) &&
+        isNum(d, 'sessionsCount') &&
+        isStr(d, 'genderSection', 16) && d.genderSection in ['male', 'female'] &&
+        isStr(d, 'registrationDate', 32) &&
+        isOptStr(d, 'notes', 1000) &&
+        isOptNum(d, 'price') &&
+        isOptEnum(d, 'sessionType', ['adult', 'kids']);
+    }
+
+    // Connectivity probe doc (read-only)
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
     match /gym_members/{id} {
-      allow read, write: if true;
+      allow read: if true;
+      allow create, update: if isValidMember(id, request.resource.data);
+      allow delete: if isValidId(id);
     }
+
     match /gym_trainers/{id} {
-      allow read, write: if true;
+      allow read: if true;
+      allow create, update: if isValidTrainer(id, request.resource.data);
+      allow delete: if isValidId(id);
     }
+
     match /gym_attendance/{id} {
-      allow read, write: if true;
+      allow read: if true;
+      allow create, update: if isValidAttendance(id, request.resource.data);
+      allow delete: if isValidId(id);
     }
+
     match /gym_schedules/{id} {
-      allow read, write: if true;
+      allow read: if true;
+      allow create, update: if isValidSchedule(id, request.resource.data);
+      allow delete: if isValidId(id);
     }
+
     match /gym_products/{id} {
-      allow read, write: if true;
+      allow read: if true;
+      allow create, update: if isValidProduct(id, request.resource.data);
+      allow delete: if isValidId(id);
     }
+
     match /gym_sales/{id} {
-      allow read, write: if true;
+      allow read: if true;
+      allow create, update: if isValidSale(id, request.resource.data);
+      allow delete: if isValidId(id);
     }
+
     match /gym_equipment/{id} {
-      allow read, write: if true;
+      allow read: if true;
+      allow create, update: if isValidEquipment(id, request.resource.data);
+      allow delete: if isValidId(id);
     }
+
     match /gym_settings/{id} {
-      allow read, write: if true;
+      allow read: if true;
+      allow create, update: if isValidSettings(id, request.resource.data);
+      allow delete: if false;
     }
+
     match /gym_logs/{id} {
-      allow read, write: if true;
+      allow read: if true;
+      allow create, update: if isValidLog(id, request.resource.data);
+      allow delete: if isValidId(id);
     }
+
     match /gym_notifications/{id} {
-      allow read, write: if true;
+      allow read: if true;
+      allow create, update: if isValidNotification(id, request.resource.data);
+      allow delete: if isValidId(id);
     }
+
     match /gym_sessions/{id} {
-      allow read, write: if true;
+      allow read: if true;
+      allow create, update: if isValidSession(id, request.resource.data);
+      allow delete: if isValidId(id);
+    }
+
+    // Default deny for everything else
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

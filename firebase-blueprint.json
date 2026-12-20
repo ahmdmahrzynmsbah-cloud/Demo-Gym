@@ -2,51 +2,64 @@
   "entities": {
     "Member": {
       "title": "Member",
-      "description": "Gym member details and tracking history",
+      "description": "Gym member profile, subscription billing, barcode, and attendance history",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "fullName": { "type": "string" },
-        "phone": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 50 },
         "gender": { "type": "string", "enum": ["male", "female"] },
         "subscriptionType": { "type": "string", "enum": ["monthly", "3-months", "6-months", "1-year"] },
         "subscriptionPrice": { "type": "number" },
-        "startDate": { "type": "string" },
-        "endDate": { "type": "string" },
+        "subscriptionCategory": { "type": "string", "enum": ["regular", "cardio"] },
+        "startDate": { "type": "string", "maxLength": 32 },
+        "endDate": { "type": "string", "maxLength": 32 },
         "isActive": { "type": "boolean" },
-        "registrationDate": { "type": "string" }
+        "registrationDate": { "type": "string", "maxLength": 32 },
+        "paidAmount": { "type": "number" },
+        "remainingAmount": { "type": "number" },
+        "barcode": { "type": "string", "maxLength": 64 },
+        "history": {
+          "type": "object",
+          "properties": {
+            "attendedDates": { "type": "array", "items": { "type": "string" } },
+            "missedDates": { "type": "array", "items": { "type": "string" } }
+          }
+        }
       },
       "required": ["id", "fullName", "phone", "gender", "subscriptionType", "startDate", "endDate", "isActive"]
     },
     "Trainer": {
       "title": "Trainer",
-      "description": "Trainer details and shifts",
+      "description": "Trainer profile, shift timings, compensation, and barcode",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "name": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 200 },
         "gender": { "type": "string", "enum": ["male", "female"] },
-        "shiftStart": { "type": "string" },
-        "shiftEnd": { "type": "string" },
+        "shiftStart": { "type": "string", "maxLength": 16 },
+        "shiftEnd": { "type": "string", "maxLength": 16 },
         "targetShiftStartMinutes": { "type": "number" },
         "salary": { "type": "number" },
-        "salaryPaid": { "type": "boolean" }
+        "salaryPaid": { "type": "boolean" },
+        "password": { "type": "string", "maxLength": 128 },
+        "barcode": { "type": "string", "maxLength": 64 }
       },
       "required": ["id", "name", "gender", "shiftStart", "shiftEnd"]
     },
     "AttendanceRecord": {
       "title": "AttendanceRecord",
-      "description": "Attendance record of a member or trainer",
+      "description": "Daily check-in and check-out record for a member or trainer",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "targetId": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "targetId": { "type": "string", "maxLength": 128 },
         "targetType": { "type": "string", "enum": ["member", "trainer"] },
-        "targetName": { "type": "string" },
-        "date": { "type": "string" },
-        "checkInTime": { "type": "string" },
-        "checkOutTime": { "type": "string" },
-        "genderSection": { "type": "string" },
+        "targetName": { "type": "string", "maxLength": 200 },
+        "date": { "type": "string", "maxLength": 32 },
+        "checkInTime": { "type": "string", "maxLength": 16 },
+        "checkOutTime": { "type": "string", "maxLength": 16 },
+        "genderSection": { "type": "string", "enum": ["male", "female"] },
         "isLate": { "type": "boolean" },
         "lateMinutes": { "type": "number" }
       },
@@ -54,29 +67,31 @@
     },
     "ShiftSchedule": {
       "title": "ShiftSchedule",
-      "description": "Gym slot or class schedules",
+      "description": "Gym class or training shift schedule slot",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "id_schedule": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "id_schedule": { "type": "string", "maxLength": 128 },
         "genderSection": { "type": "string", "enum": ["male", "female"] },
         "dayOfWeek": { "type": "number" },
-        "className": { "type": "string" },
-        "fromTime": { "type": "string" },
-        "toTime": { "type": "string" },
+        "className": { "type": "string", "maxLength": 200 },
+        "fromTime": { "type": "string", "maxLength": 16 },
+        "toTime": { "type": "string", "maxLength": 16 },
+        "assignedTrainerId": { "type": "string", "maxLength": 128 },
+        "assignedTrainerName": { "type": "string", "maxLength": 200 },
         "maxCapacity": { "type": "number" }
       },
       "required": ["id", "genderSection", "dayOfWeek", "className", "fromTime", "toTime", "maxCapacity"]
     },
     "Product": {
       "title": "Product",
-      "description": "Store inventory products",
+      "description": "Store inventory product item",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "nameEn": { "type": "string" },
-        "nameAr": { "type": "string" },
-        "category": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "nameEn": { "type": "string", "maxLength": 200 },
+        "nameAr": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 100 },
         "stockQty": { "type": "number" },
         "costPrice": { "type": "number" },
         "retailPrice": { "type": "number" },
@@ -86,61 +101,114 @@
     },
     "Sale": {
       "title": "Sale",
-      "description": "POS sales details",
+      "description": "Point-of-sale transaction record",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "productId": { "type": "string" },
-        "productName": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "productName": { "type": "string", "maxLength": 200 },
         "qty": { "type": "number" },
         "totalCostPrice": { "type": "number" },
         "totalRetailPrice": { "type": "number" },
         "profit": { "type": "number" },
-        "date": { "type": "string" },
-        "soldBy": { "type": "string" },
-        "genderSection": { "type": "string" }
+        "date": { "type": "string", "maxLength": 32 },
+        "soldBy": { "type": "string", "maxLength": 120 },
+        "genderSection": { "type": "string", "enum": ["male", "female"] }
       },
       "required": ["id", "productId", "productName", "qty", "totalCostPrice", "totalRetailPrice", "profit", "date", "soldBy", "genderSection"]
     },
     "Equipment": {
       "title": "Equipment",
-      "description": "Gym machinery and components",
+      "description": "Gym equipment maintenance and purchase record",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "name": { "type": "string" },
-        "purchaseDate": { "type": "string" },
-        "lastMaintenanceDate": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 200 },
+        "purchaseDate": { "type": "string", "maxLength": 32 },
+        "lastMaintenanceDate": { "type": "string", "maxLength": 32 },
         "status": { "type": "string", "enum": ["Operational", "Under Repair", "Out of Service"] },
-        "repairCost": { "type": "number" }
+        "repairCost": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "category": { "type": "string", "enum": ["maintenance", "purchase"] }
       },
       "required": ["id", "name", "purchaseDate", "lastMaintenanceDate", "status", "repairCost"]
     },
     "GymSettings": {
       "title": "GymSettings",
-      "description": "Core custom configurations and passcodes",
+      "description": "Centralized gym branding, pricing, announcements, and role passcodes",
       "type": "object",
       "properties": {
-        "appName": { "type": "string" },
-        "tagline": { "type": "string" },
-        "adminPasscode": { "type": "string" },
-        "maleTrainerPasscode: " : { "type": "string" },
-        "femaleTrainerPasscode": { "type": "string" }
+        "appName": { "type": "string", "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 200 },
+        "adminPasscode": { "type": "string", "maxLength": 128 },
+        "maleTrainerPasscode": { "type": "string", "maxLength": 128 },
+        "femaleTrainerPasscode": { "type": "string", "maxLength": 128 },
+        "logoUrl": { "type": "string", "maxLength": 900000 },
+        "pricingRegularMonthly": { "type": "number" },
+        "pricingRegular3Months": { "type": "number" },
+        "pricingRegular6Months": { "type": "number" },
+        "pricingRegular1Year": { "type": "number" },
+        "pricingCardioMonthly": { "type": "number" },
+        "pricingCardio3Months": { "type": "number" },
+        "pricingCardio6Months": { "type": "number" },
+        "pricingCardio1Year": { "type": "number" },
+        "pricingSession1": { "type": "number" },
+        "pricingSession4": { "type": "number" },
+        "pricingSession8": { "type": "number" },
+        "pricingSession12": { "type": "number" },
+        "pricingSessionKids": { "type": "number" },
+        "pricingSessionAdults": { "type": "number" },
+        "trainerAnnouncement": { "type": "string", "maxLength": 1000 },
+        "trainerAnnouncementEnabled": { "type": "boolean" },
+        "trainerAnnouncementVersion": { "type": "number" }
       },
       "required": ["appName", "tagline", "adminPasscode", "maleTrainerPasscode", "femaleTrainerPasscode"]
     },
     "ActivityLog": {
       "title": "ActivityLog",
-      "description": "Audit trails and system event ledger",
+      "description": "System audit trail entry",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "timestamp": { "type": "string" },
-        "actionAr": { "type": "string" },
-        "actionEn": { "type": "string" },
-        "category": { "type": "string" }
+        "id": { "type": "string", "maxLength": 128 },
+        "timestamp": { "type": "string", "maxLength": 40 },
+        "actionAr": { "type": "string", "maxLength": 2000 },
+        "actionEn": { "type": "string", "maxLength": 2000 },
+        "category": { "type": "string", "enum": ["member", "subscription", "product", "sale", "attendance", "trainer", "system", "settings", "equipment", "session"] }
       },
       "required": ["id", "timestamp", "actionAr", "actionEn", "category"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Synchronized notification read state and alert record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["subscription_expiry", "low_stock", "trainer_tardiness", "weekly_backup", "daily_backup", "monthly_backup"] },
+        "titleEn": { "type": "string", "maxLength": 300 },
+        "titleAr": { "type": "string", "maxLength": 300 },
+        "messageEn": { "type": "string", "maxLength": 1500 },
+        "messageAr": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "isRead": { "type": "boolean" }
+      },
+      "required": ["id", "type", "titleEn", "titleAr", "messageEn", "messageAr", "createdAt", "isRead"]
+    },
+    "SessionTicket": {
+      "title": "SessionTicket",
+      "description": "Casual drop-in or session bundle member ticket",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 50 },
+        "sessionsCount": { "type": "number" },
+        "genderSection": { "type": "string", "enum": ["male", "female"] },
+        "registrationDate": { "type": "string", "maxLength": 32 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "price": { "type": "number" },
+        "sessionType": { "type": "string", "enum": ["adult", "kids"] }
+      },
+      "required": ["id", "fullName", "phone", "sessionsCount", "genderSection", "registrationDate"]
     }
   },
   "firestore": {
@@ -174,11 +242,19 @@
     },
     "gym_settings": {
       "schema": "GymSettings",
-      "description": "Bespoke centralized system settings"
+      "description": "Centralized system settings (document id: default)"
     },
     "gym_logs": {
       "schema": "ActivityLog",
       "description": "Universal activity audit trail history"
+    },
+    "gym_notifications": {
+      "schema": "AppNotification",
+      "description": "Synchronized notification states"
+    },
+    "gym_sessions": {
+      "schema": "SessionTicket",
+      "description": "Synced casual drop-in session tickets"
     }
   }
 }

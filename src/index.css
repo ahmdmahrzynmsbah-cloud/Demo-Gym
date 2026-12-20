@@ -198,14 +198,25 @@ svg text {
   fill: #A3B5C0 !important;
 }
 .barcode-print-box svg text {
-  fill: #0f172a !important;
+  fill: #000000 !important;
   font-family: monospace !important;
 }
 .barcode-print-box svg rect {
-  fill: #0f172a;
+  fill: #000000;
 }
 .barcode-print-box svg > rect:first-of-type {
   fill: #ffffff !important;
+}
+
+/* Live camera barcode scanner video normalization */
+#gym-barcode-camera-reader video {
+  width: 100% !important;
+  height: auto !important;
+  display: block !important;
+  object-fit: cover !important;
+}
+#gym-barcode-camera-reader img {
+  display: none !important;
 }
 
 /* Refined custom scrollbars */

@@ -125,15 +125,17 @@ export default function BarcodeCardModal({ lang, items, title, onClose }: Barcod
     const bcCanvas = document.createElement('canvas');
     JsBarcode(bcCanvas, item.code, {
       format: 'CODE128',
-      lineColor: '#0f172a',
+      lineColor: '#000000',
       background: '#ffffff',
-      width: 2.6,
-      height: 82,
+      width: 2.8,
+      height: 88,
       displayValue: true,
       fontSize: 18,
       fontOptions: 'bold',
       font: 'monospace',
-      margin: 16,
+      margin: 26,
+      marginLeft: 30,
+      marginRight: 30,
     });
 
     const boxW = Math.min(width - 96, Math.max(bcCanvas.width, 360));
