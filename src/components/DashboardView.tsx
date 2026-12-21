@@ -293,24 +293,25 @@ export default function DashboardView({
                 {t.financialLedger}
               </h3>
               
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3 sm:gap-5 mb-6 sm:mb-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 sm:gap-5 mb-6 sm:mb-8">
                 
                 {/* 1. Subscription & Session Revenues */}
-                <div className="bg-[#181f25]/60 p-4 sm:p-5 rounded-2xl border border-emerald-500/25 relative overflow-hidden group hover:border-emerald-400/50 transition-all shadow-md">
-                  <div className="flex justify-between items-start gap-2">
+                <div className="lg:col-span-2 bg-[#181f25]/60 p-5 sm:p-6 rounded-2xl border border-emerald-500/25 relative overflow-hidden group hover:border-emerald-400/50 transition-all shadow-md flex flex-col justify-between">
+                  <div className="flex justify-between items-start gap-3">
                     <div className="min-w-0">
-                      <p className="text-[11px] text-muted-teal font-mono uppercase font-black tracking-wider">
+                      <p className="text-xs text-muted-teal font-mono uppercase font-black tracking-wider">
                         {isRtl ? 'إيرادات الاشتراكات الكلية' : 'Subscription Revenues'}
                       </p>
-                      <h4 className="text-2xl sm:text-3xl font-black text-white font-mono mt-2 tabular-nums">
-                        {memberSubscriptionRevenue + sessionRevenue} <span className="text-xs sm:text-sm text-emerald-400 font-black">{isRtl ? 'ج.م' : 'EGP'}</span>
+                      <h4 className="text-2xl sm:text-3xl font-black text-white font-mono mt-2.5 tabular-nums whitespace-nowrap flex items-baseline gap-1.5">
+                        <span dir="ltr">{memberSubscriptionRevenue + sessionRevenue}</span>
+                        <span className="text-xs sm:text-sm text-emerald-400 font-black">{isRtl ? 'ج.م' : 'EGP'}</span>
                       </h4>
                     </div>
                     <div className="p-2.5 bg-emerald-500/10 rounded-xl text-emerald-400 shrink-0">
                       <Users className="w-5 h-5" />
                     </div>
                   </div>
-                  <div className="text-[10px] text-muted-teal font-mono mt-3 pt-2.5 border-t border-muted-teal/10">
+                  <div className="text-[11px] text-muted-teal font-mono mt-4 pt-3 border-t border-muted-teal/10">
                     <span className="leading-relaxed">
                       {isRtl ? 'إجمالي المحصل من اشتراكات صالة الجيم وباقات الحصص' : 'Total membership billing and session packages combined'}
                     </span>
@@ -318,21 +319,22 @@ export default function DashboardView({
                 </div>
 
                 {/* 2. Shop Merchandise Revenue (Net Profit Only) */}
-                <div className="bg-[#181f25]/60 p-4 sm:p-5 rounded-2xl border border-cyan-500/25 relative overflow-hidden group hover:border-cyan-400/50 transition-all shadow-md">
-                  <div className="flex justify-between items-start gap-2">
+                <div className="lg:col-span-2 bg-[#181f25]/60 p-5 sm:p-6 rounded-2xl border border-cyan-500/25 relative overflow-hidden group hover:border-cyan-400/50 transition-all shadow-md flex flex-col justify-between">
+                  <div className="flex justify-between items-start gap-3">
                     <div className="min-w-0">
-                      <p className="text-[11px] text-muted-teal font-mono uppercase font-black tracking-wider">
+                      <p className="text-xs text-muted-teal font-mono uppercase font-black tracking-wider">
                         {isRtl ? 'صافي أرباح مبيعات المتجر' : 'Shop Net Profit'}
                       </p>
-                      <h4 className="text-2xl sm:text-3xl font-black text-cyan-400 font-mono mt-2 tabular-nums">
-                        {retailSalesRevenue - totalCostOfGoodsSold} <span className="text-xs sm:text-sm font-black">{isRtl ? 'ج.م' : 'EGP'}</span>
+                      <h4 className="text-2xl sm:text-3xl font-black text-cyan-400 font-mono mt-2.5 tabular-nums whitespace-nowrap flex items-baseline gap-1.5">
+                        <span dir="ltr">{retailSalesRevenue - totalCostOfGoodsSold}</span>
+                        <span className="text-xs sm:text-sm font-black">{isRtl ? 'ج.م' : 'EGP'}</span>
                       </h4>
                     </div>
                     <div className="p-2.5 bg-cyan-500/10 rounded-xl text-cyan-400 shrink-0">
                       <ShoppingBag className="w-5 h-5" />
                     </div>
                   </div>
-                  <div className="text-[10px] text-muted-teal font-mono mt-3 pt-2.5 border-t border-muted-teal/10">
+                  <div className="text-[11px] text-muted-teal font-mono mt-4 pt-3 border-t border-muted-teal/10">
                     <span className="leading-relaxed">
                       {isRtl 
                         ? `مبيعات بقيمة ${retailSalesRevenue} ج.م مطروحاً منها تكلفة السلع ${totalCostOfGoodsSold} ج.م`
@@ -342,21 +344,22 @@ export default function DashboardView({
                 </div>
 
                 {/* 3. Expenses & Purchases */}
-                <div className="bg-[#181f25]/60 p-4 sm:p-5 rounded-2xl border border-amber-500/25 relative overflow-hidden group hover:border-amber-400/50 transition-all shadow-md">
-                  <div className="flex justify-between items-start gap-2">
+                <div className="lg:col-span-2 bg-[#181f25]/60 p-5 sm:p-6 rounded-2xl border border-amber-500/25 relative overflow-hidden group hover:border-amber-400/50 transition-all shadow-md flex flex-col justify-between">
+                  <div className="flex justify-between items-start gap-3">
                     <div className="min-w-0">
-                      <p className="text-[11px] text-muted-teal font-mono uppercase font-black tracking-wider">
+                      <p className="text-xs text-muted-teal font-mono uppercase font-black tracking-wider">
                         {isRtl ? 'المصروفات والمشتريات' : 'Expenses & Purchases'}
                       </p>
-                      <h4 className="text-2xl sm:text-3xl font-black text-amber-500 font-mono mt-2 tabular-nums">
-                        -{totalMaintenanceCosts} <span className="text-xs sm:text-sm font-black">{isRtl ? 'ج.م' : 'EGP'}</span>
+                      <h4 className="text-2xl sm:text-3xl font-black text-amber-500 font-mono mt-2.5 tabular-nums whitespace-nowrap flex items-baseline gap-1.5">
+                        <span dir="ltr">-{totalMaintenanceCosts}</span>
+                        <span className="text-xs sm:text-sm font-black">{isRtl ? 'ج.م' : 'EGP'}</span>
                       </h4>
                     </div>
                     <div className="p-2.5 bg-amber-500/10 rounded-xl text-amber-400 shrink-0">
                       <Coins className="w-5 h-5" />
                     </div>
                   </div>
-                  <div className="text-[10px] text-muted-teal font-mono mt-3 pt-2.5 border-t border-muted-teal/10">
+                  <div className="text-[11px] text-muted-teal font-mono mt-4 pt-3 border-t border-muted-teal/10">
                     <span className="leading-relaxed">
                       {isRtl ? 'إجمالي صيانة ومشتريات الجيم المسجلة' : 'Total recorded gym repairs, purchases, furniture, and tools'}
                     </span>
@@ -364,21 +367,22 @@ export default function DashboardView({
                 </div>
 
                 {/* 4. Staff & Trainer Salaries */}
-                <div className="bg-[#181f25]/60 p-4 sm:p-5 rounded-2xl border border-rose-500/25 relative overflow-hidden group hover:border-rose-400/50 transition-all shadow-md">
-                  <div className="flex justify-between items-start gap-2">
+                <div className="lg:col-span-3 bg-[#181f25]/60 p-5 sm:p-6 rounded-2xl border border-rose-500/25 relative overflow-hidden group hover:border-rose-400/50 transition-all shadow-md flex flex-col justify-between">
+                  <div className="flex justify-between items-start gap-3">
                     <div className="min-w-0">
-                      <p className="text-[11px] text-muted-teal font-mono uppercase font-black tracking-wider">
+                      <p className="text-xs text-muted-teal font-mono uppercase font-black tracking-wider">
                         {isRtl ? 'مصاريف الرواتب والأجور' : 'Staff Salaries'}
                       </p>
-                      <h4 className="text-2xl sm:text-3xl font-black text-rose-400 font-mono mt-2 tabular-nums">
-                        -{totalSalariesPaid} <span className="text-xs sm:text-sm font-black">{isRtl ? 'ج.م' : 'EGP'}</span>
+                      <h4 className="text-2xl sm:text-3xl font-black text-rose-400 font-mono mt-2.5 tabular-nums whitespace-nowrap flex items-baseline gap-1.5">
+                        <span dir="ltr">-{totalSalariesPaid}</span>
+                        <span className="text-xs sm:text-sm font-black">{isRtl ? 'ج.م' : 'EGP'}</span>
                       </h4>
                     </div>
                     <div className="p-2.5 bg-rose-500/10 rounded-xl text-rose-400 shrink-0">
                       <Coins className="w-5 h-5" />
                     </div>
                   </div>
-                  <div className="text-[10px] text-muted-teal font-mono mt-3 pt-2.5 border-t border-muted-teal/10">
+                  <div className="text-[11px] text-muted-teal font-mono mt-4 pt-3 border-t border-muted-teal/10">
                     <span className="leading-relaxed">
                       {isRtl 
                         ? `تم تسليم ${totalSalariesPaid} ج.م من أصل ${totalSalariesDue} ج.م`
@@ -388,21 +392,22 @@ export default function DashboardView({
                 </div>
 
                 {/* 5. General Net profit */}
-                <div className="bg-primary/5 p-4 sm:p-5 rounded-2xl border border-primary/35 relative overflow-hidden group hover:border-primary/60 transition-all shadow-md sm:col-span-2 xl:col-span-1">
-                  <div className="flex justify-between items-start gap-2">
+                <div className="sm:col-span-2 lg:col-span-3 bg-primary/5 p-5 sm:p-6 rounded-2xl border border-primary/35 relative overflow-hidden group hover:border-primary/60 transition-all shadow-md flex flex-col justify-between">
+                  <div className="flex justify-between items-start gap-3">
                     <div className="min-w-0">
-                      <p className="text-[11px] text-[#C4D600] font-mono uppercase font-black tracking-wider">
+                      <p className="text-xs text-[#C4D600] font-mono uppercase font-black tracking-wider">
                         {isRtl ? 'صافي الأرباح العام' : 'Consolidated Net Profit'}
                       </p>
-                      <h4 className="text-2xl sm:text-3xl font-black text-primary font-mono mt-2 tabular-nums">
-                        {netProfit >= 0 ? '+' : ''}{netProfit} <span className="text-xs sm:text-sm text-white font-black">{isRtl ? 'ج.م' : 'EGP'}</span>
+                      <h4 className="text-2xl sm:text-3xl font-black text-primary font-mono mt-2.5 tabular-nums whitespace-nowrap flex items-baseline gap-1.5">
+                        <span dir="ltr">{netProfit >= 0 ? '+' : ''}{netProfit}</span>
+                        <span className="text-xs sm:text-sm text-white font-black">{isRtl ? 'ج.م' : 'EGP'}</span>
                       </h4>
                     </div>
                     <div className="p-2.5 bg-primary/20 rounded-xl text-primary shrink-0">
                       <DollarSign className="w-5 h-5" />
                     </div>
                   </div>
-                  <div className="text-[10px] text-muted-teal font-mono mt-3 pt-2.5 border-t border-muted-teal/10">
+                  <div className="text-[11px] text-muted-teal font-mono mt-4 pt-3 border-t border-muted-teal/10">
                     <span className="leading-relaxed">
                       {isRtl ? 'صافي الحصيلة والأرباح المتبقية بعد خصم التكاليف' : 'Total net surplus margins after all operational costs'}
                     </span>
