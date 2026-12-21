@@ -22,7 +22,7 @@ import {
   RefreshCw
 } from 'lucide-react';
 import BarcodeCardModal, { BarcodeCardItem, trainerToCardItem } from './BarcodeCardModal';
-import { generateUniqueBarcode, getTrainerBarcode } from '../lib/barcode';
+import { generateUniqueBarcode, getTrainerBarcode, sanitizeBarcodeValue } from '../lib/barcode';
 import { motion } from 'motion/react';
 
 interface TrainersViewProps {
@@ -99,7 +99,7 @@ export default function TrainersView({ role, lang, trainers, attendance, schedul
       salary: Number(formData.salary) || 0,
       salaryPaid: formData.salaryPaid,
       password: formData.password,
-      barcode: formData.barcode.trim().toUpperCase() || (editingTrainer ? getTrainerBarcode(editingTrainer) : generateUniqueBarcode('T'))
+      barcode: sanitizeBarcodeValue(formData.barcode) || (editingTrainer ? getTrainerBarcode(editingTrainer) : generateUniqueBarcode('T', trainers.map((tr) => getTrainerBarcode(tr))))
     };
 
     realmDB.saveTrainer(target);
@@ -648,13 +648,13 @@ export default function TrainersView({ role, lang, trainers, attendance, schedul
                       type="text"
                       dir="ltr"
                       value={formData.barcode}
-                      onChange={(e) => setFormData({ ...formData, barcode: e.target.value.toUpperCase() })}
+                      onChange={(e) => setFormData({ ...formData, barcode: sanitizeBarcodeValue(e.target.value) })}
                       placeholder="T123456"
                       className="flex-1 h-10 bg-[#151c22] border border-muted-teal/25 rounded-xl px-3.5 text-white text-sm text-center font-bold tracking-wider tabular-nums focus:outline-none focus:border-primary"
                     />
                     <button
                       type="button"
-                      onClick={() => setFormData({ ...formData, barcode: generateUniqueBarcode('T') })}
+                      onClick={() => setFormData({ ...formData, barcode: generateUniqueBarcode('T', trainers.map((tr) => getTrainerBarcode(tr))) })}
                       title={isRtl ? 'توليد باركود جديد' : 'Generate new barcode'}
                       className="h-10 w-10 shrink-0 flex items-center justify-center bg-[#151c22] hover:bg-primary/15 border border-muted-teal/25 hover:border-primary/40 rounded-xl text-primary cursor-pointer transition-colors"
                     >

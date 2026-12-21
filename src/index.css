@@ -21,7 +21,8 @@
 }
 
 /* Global Reset on Body */
-body {
+html, body {
+  color-scheme: dark;
   background-color: #212930 !important;
   color: #F1F5F9 !important;
   font-family: "Cairo", "Tajawal", "Inter", sans-serif;
@@ -120,6 +121,23 @@ textarea.font-mono,
 input[type="date"],
 input[type="time"] {
   font-family: "Cairo", "Tajawal", "Inter", sans-serif !important;
+  color-scheme: dark;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.92) brightness(1.1);
+  opacity: 0.9;
+  cursor: pointer;
+  padding: 2px;
+  border-radius: 4px;
+  transition: opacity 0.15s ease, filter 0.15s ease;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover,
+input[type="time"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+  filter: invert(84%) sepia(56%) saturate(1612%) hue-rotate(18deg) brightness(96%) contrast(103%);
 }
 
 input:focus, select:focus, textarea:focus {
@@ -191,12 +209,12 @@ sidebar button.bg-primary * {
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6) !important;
 }
 
-/* Custom chart dynamic grids */
-svg line {
+/* Custom chart dynamic grids (scoped so Lucide icons keep crisp full-opacity strokes) */
+.dashboard-chart-svg line {
   stroke: rgba(138, 156, 168, 0.2) !important;
   stroke-opacity: 0.5 !important;
 }
-svg text {
+.dashboard-chart-svg text {
   fill: #A3B5C0 !important;
 }
 .barcode-print-box svg text {

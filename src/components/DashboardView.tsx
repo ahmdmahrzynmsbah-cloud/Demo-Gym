@@ -464,7 +464,7 @@ export default function DashboardView({
 
               {/* Custom SVG Line Chart */}
               <div className="relative h-48 w-full mt-2">
-                <svg className="w-full h-full" viewBox="0 0 500 150" preserveAspectRatio="none">
+                <svg className="dashboard-chart-svg w-full h-full" viewBox="0 0 500 150" preserveAspectRatio="none">
                   <defs>
                     <linearGradient id="chart-grad" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor="#C4D600" stopOpacity="0.3" />

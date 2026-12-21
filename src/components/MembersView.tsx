@@ -6,7 +6,7 @@ import { Plus, Search, HelpCircle, Edit2, Trash2, Printer, Activity, Check, X, S
 import MemberReport from './MemberReport';
 import BarcodeCardModal, { BarcodeCardItem, memberToCardItem } from './BarcodeCardModal';
 import ScrollableTable from './ScrollableTable';
-import { generateUniqueBarcode, getMemberBarcode } from '../lib/barcode';
+import { generateUniqueBarcode, getMemberBarcode, sanitizeBarcodeValue } from '../lib/barcode';
 import { motion } from 'motion/react';
 
 interface MembersViewProps {
@@ -197,12 +197,13 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
         startDate: formData.startDate,
         endDate: calcEndDate,
         isActive: formData.isActive,
-        barcode: formData.barcode.trim().toUpperCase() || getMemberBarcode(editingMember),
+        barcode: sanitizeBarcodeValue(formData.barcode) || getMemberBarcode(editingMember),
       };
       realmDB.saveMember(updated);
       setEditingMember(null);
     } else {
       const newId = `m-${Date.now()}`;
+      const existingCodes = members.map((m) => getMemberBarcode(m));
       const created: Member = {
         id: newId,
         fullName: formData.fullName,
@@ -217,7 +218,7 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
         endDate: calcEndDate,
         isActive: formData.isActive,
         registrationDate: CURRENT_DATE_STR,
-        barcode: formData.barcode.trim().toUpperCase() || generateUniqueBarcode('M'),
+        barcode: sanitizeBarcodeValue(formData.barcode) || generateUniqueBarcode('M', existingCodes),
         history: {
           attendedDates: [],
           missedDates: []
@@ -237,7 +238,7 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
       subscriptionCategory: 'regular',
       startDate: CURRENT_DATE_STR,
       isActive: true,
-      barcode: generateUniqueBarcode('M'),
+      barcode: generateUniqueBarcode('M', members.map((m) => getMemberBarcode(m))),
     });
     setShowAddModal(false);
     onRefresh();
@@ -1084,13 +1085,13 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
                       type="text"
                       dir="ltr"
                       value={formData.barcode}
-                      onChange={(e) => setFormData({ ...formData, barcode: e.target.value.toUpperCase() })}
+                      onChange={(e) => setFormData({ ...formData, barcode: sanitizeBarcodeValue(e.target.value) })}
                       placeholder="M123456"
                       className="flex-1 h-10 bg-[#151c22] border border-muted-teal/25 rounded-xl px-3.5 text-white text-sm text-center font-bold tracking-wider tabular-nums focus:outline-none focus:border-primary"
                     />
                     <button
                       type="button"
-                      onClick={() => setFormData({ ...formData, barcode: generateUniqueBarcode('M') })}
+                      onClick={() => setFormData({ ...formData, barcode: generateUniqueBarcode('M', members.map((m) => getMemberBarcode(m))) })}
                       title={isRtl ? 'توليد باركود جديد' : 'Generate new barcode'}
                       className="h-10 w-10 shrink-0 flex items-center justify-center bg-[#151c22] hover:bg-primary/15 border border-muted-teal/25 hover:border-primary/40 rounded-xl text-primary cursor-pointer transition-colors"
                     >

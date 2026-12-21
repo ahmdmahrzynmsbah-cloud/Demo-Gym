@@ -567,6 +567,7 @@ export default function AttendanceView({
       if (!matchedMember) {
         // Check if barcode belongs to another gender section when restricted
         const anyMember = findMemberByBarcode(members, cleaned);
+        const maybeTrainer = findTrainerByBarcode(trainers, cleaned);
         if (anyMember) {
           emitFeedback({
             kind: 'error',
@@ -574,6 +575,14 @@ export default function AttendanceView({
             detail: isRtl
               ? `الكود (${cleaned}) يخص قسماً آخر خارج صلاحياتك الحالية.`
               : `Code (${cleaned}) belongs to another division.`,
+          });
+        } else if (maybeTrainer) {
+          emitFeedback({
+            kind: 'warning',
+            title: isRtl ? 'هذا باركود مدرب وليس عضواً' : 'This is a coach barcode',
+            detail: isRtl
+              ? `تم مسح كود المدرب "${maybeTrainer.name}". انتقل إلى تبويب "حضور المدربين بالباركود".`
+              : `Matched coach "${maybeTrainer.name}". Switch to the Coach Attendance tab.`,
           });
         } else {
           emitFeedback({
@@ -606,7 +615,8 @@ export default function AttendanceView({
       const existing = attendance.find(
         (a) => a.targetId === matchedMember.id && a.date === dateFilter && a.targetType === 'member'
       );
-      if (!existing && !matchedMember.history.attendedDates.includes(dateFilter)) {
+      const attendedDates = matchedMember.history?.attendedDates || [];
+      if (!existing && !attendedDates.includes(dateFilter)) {
         setMemberStatus(matchedMember, 'present');
       } else if (existing && !existing.checkOutTime) {
         handleMemberCheckout(matchedMember);
@@ -627,13 +637,24 @@ export default function AttendanceView({
     } else {
       const matchedTrainer = findTrainerByBarcode(availableTrainers, cleaned);
       if (!matchedTrainer) {
-        emitFeedback({
-          kind: 'error',
-          title: isRtl ? 'باركود المدرب غير مسجل' : 'Coach barcode not found',
-          detail: isRtl
-            ? `لم يتم العثور على مدرب مطابق للكود "${cleaned}".`
-            : `No coach matched code "${cleaned}".`,
-        });
+        const maybeMember = findMemberByBarcode(members, cleaned);
+        if (maybeMember) {
+          emitFeedback({
+            kind: 'warning',
+            title: isRtl ? 'هذا باركود عضو وليس مدرباً' : 'This is a member barcode',
+            detail: isRtl
+              ? `تم مسح كود العضو "${maybeMember.fullName}". انتقل إلى تبويب "حضور الأعضاء بالباركود".`
+              : `Matched member "${maybeMember.fullName}". Switch to the Member Attendance tab.`,
+          });
+        } else {
+          emitFeedback({
+            kind: 'error',
+            title: isRtl ? 'باركود المدرب غير مسجل' : 'Coach barcode not found',
+            detail: isRtl
+              ? `لم يتم العثور على مدرب مطابق للكود "${cleaned}".`
+              : `No coach matched code "${cleaned}".`,
+          });
+        }
         return;
       }
 
@@ -691,7 +712,7 @@ export default function AttendanceView({
       if (isBarcodeField) return;
 
       const now = Date.now();
-      if (now - lastKeyTime > 90) {
+      if (now - lastKeyTime > 130) {
         buffer = '';
       }
       lastKeyTime = now;
@@ -708,7 +729,16 @@ export default function AttendanceView({
         return;
       }
 
-      if (e.key.length === 1) {
+      // Decode physical keyboard key codes so Arabic/English OS layouts both read identically
+      if (e.code?.startsWith('Key') && e.code.length === 4) {
+        buffer += e.code[3];
+      } else if (e.code?.startsWith('Digit') && e.code.length === 6) {
+        buffer += e.code[5];
+      } else if (e.code?.startsWith('Numpad') && e.code.length === 7 && /\d/.test(e.code[6])) {
+        buffer += e.code[6];
+      } else if (e.code === 'Minus' || e.code === 'NumpadSubtract') {
+        buffer += '-';
+      } else if (e.key.length === 1) {
         buffer += e.key;
       }
     };

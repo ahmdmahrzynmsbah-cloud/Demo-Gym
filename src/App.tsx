@@ -757,30 +757,30 @@ export default function App() {
 
     {/* 🧹 TRAINER COMPLIANCE BULLETIN MODAL POPUP */}
     {showTrainerAlert && (
-      <div className="fixed inset-0 z-[999] bg-black/95 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
-        <div className="bg-[#1b232c] border-2 border-primary max-w-lg w-full max-h-[90dvh] overflow-y-auto rounded-3xl p-5 sm:p-8 shadow-2xl relative text-center space-y-5 sm:space-y-6">
+      <div className="fixed inset-0 z-[999] bg-black/95 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div className="bg-[#1b232c] border-2 border-primary max-w-lg w-full my-auto rounded-3xl p-5 sm:p-6 shadow-2xl relative text-center space-y-3.5 sm:space-y-4">
           
-          <div className="mx-auto w-16 h-16 sm:w-20 sm:h-20 bg-primary/10 rounded-full flex items-center justify-center border-2 border-primary">
-            <Sparkles className="w-8 h-8 sm:w-10 sm:h-10 text-primary animate-pulse" />
+          <div className="mx-auto w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center border-2 border-primary">
+            <Sparkles className="w-7 h-7 text-primary animate-pulse" />
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <span className="text-[10px] font-mono uppercase bg-primary/10 text-primary border border-primary/30 px-3 py-1 rounded-full tracking-widest font-black inline-block">
               {isRtl ? '📢 توجيهات إدارية هامة' : '📢 Essential Staff Task Force'}
             </span>
-            <h3 className="text-2xl font-black text-white tracking-tight">
+            <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
               {isRtl ? 'تنبيه الكباتن والمدربات' : 'Coaches Task Force Alert'}
             </h3>
           </div>
 
-          <div className="bg-black/40 border border-[#3E4E5B] p-5 rounded-2xl min-h-[100px] flex flex-col items-center justify-center space-y-3">
-            <span className="text-3xl">🧹 Clean Up Alert!</span>
-            <p className="text-base font-bold text-[#EBF4FA] leading-relaxed font-mono whitespace-pre-line text-center">
+          <div className="bg-black/40 border border-[#3E4E5B] p-4 rounded-2xl flex flex-col items-center justify-center gap-2">
+            <span dir="ltr" className="text-xl sm:text-2xl font-black text-white inline-block">🧹 Clean Up Alert!</span>
+            <p className="text-sm sm:text-base font-bold text-[#EBF4FA] leading-relaxed font-mono whitespace-pre-line text-center">
               {settings.trainerAnnouncement || (isRtl ? 'يا كابتن، متنساش تنظف الجيم وتظبط الأجهزة والبارات بعد الوردية! 🧹💪' : 'Coach, please don\'t forget to clean the gym, restock, and tidy up bars/dumbbells after your shift! 🧹💪')}
             </p>
           </div>
 
-          <div className="text-xs text-muted-teal leading-relaxed font-mono">
+          <div className="text-[11px] sm:text-xs text-muted-teal leading-relaxed font-mono">
             {isRtl 
               ? '⚠️ تنبيه من الإدارة: يرجى تنظيف صالة التمرين وترتيب البارات، الطارات والأوزان للحفاظ على سلامة ونظافة الجيم ومظهر الصالة للمشتركين.' 
               : '⚠️ Notice from Management: Clean the athletic floor carefully and return dumbbells/weights to racks to maintain extreme premium safety.'}
@@ -799,9 +799,9 @@ export default function App() {
                 'attendance'
               );
             }}
-            className="w-full py-4 bg-primary text-black font-black text-sm uppercase tracking-wider rounded-2xl hover:opacity-90 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-primary/25"
+            className="w-full py-3 sm:py-3.5 bg-primary text-black font-black text-xs sm:text-sm uppercase tracking-wider rounded-2xl hover:opacity-90 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-primary/25"
           >
-            <Check className="w-5 h-5 text-black stroke-[3.5]" />
+            <Check className="w-5 h-5 text-black stroke-[3.5] shrink-0" />
             <span>{isRtl ? 'فهمت وجاري تنظيف وترتيب الصالة فوراً 🫡🧹' : 'Read & Acknowledged, Cleaning now 🫡🧹'}</span>
           </button>
         </div>

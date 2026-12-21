@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import JsBarcode from 'jsbarcode';
+import { sanitizeBarcodeValue } from '../lib/barcode';
 
 interface BarcodeSvgProps {
   value: string;
@@ -19,11 +20,16 @@ export default function BarcodeSvg({
   className = '',
 }: BarcodeSvgProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const safeValue = sanitizeBarcodeValue(value || '');
 
   useEffect(() => {
-    if (!svgRef.current || !value) return;
+    const svg = svgRef.current;
+    if (!svg) return;
+    // Always clear previous bars before rendering so invalid inputs never show stale codes
+    svg.innerHTML = '';
+    if (!safeValue) return;
     try {
-      JsBarcode(svgRef.current, value, {
+      JsBarcode(svg, safeValue, {
         format: 'CODE128',
         lineColor: '#000000',
         background: '#ffffff',
@@ -41,7 +47,7 @@ export default function BarcodeSvg({
     } catch (err) {
       console.error('Barcode render error:', err);
     }
-  }, [value, height, width, displayValue, fontSize]);
+  }, [safeValue, height, width, displayValue, fontSize]);
 
   return (
     <div

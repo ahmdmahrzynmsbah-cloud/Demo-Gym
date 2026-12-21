@@ -138,15 +138,19 @@ export default function BarcodeCardModal({ lang, items, title, onClose }: Barcod
       marginRight: 30,
     });
 
-    const boxW = Math.min(width - 96, Math.max(bcCanvas.width, 360));
-    const boxH = bcCanvas.height;
+    const maxBoxW = width - 84;
+    const drawScale = bcCanvas.width > maxBoxW ? maxBoxW / bcCanvas.width : 1;
+    const drawW = Math.round(bcCanvas.width * drawScale);
+    const drawH = Math.round(bcCanvas.height * drawScale);
+    const boxW = Math.max(drawW, 360);
+    const boxH = drawH;
     const boxX = (width - boxW) / 2;
     const boxY = 212;
 
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(boxX, boxY, boxW, boxH);
-    const drawX = boxX + (boxW - bcCanvas.width) / 2;
-    ctx.drawImage(bcCanvas, drawX, boxY);
+    const drawX = boxX + (boxW - drawW) / 2;
+    ctx.drawImage(bcCanvas, drawX, boxY, drawW, drawH);
 
     // Footer hint
     ctx.fillStyle = '#94a3b8';
@@ -269,7 +273,9 @@ export default function BarcodeCardModal({ lang, items, title, onClose }: Barcod
                         ) : (
                           <Copy className="w-3.5 h-3.5" />
                         )}
-                        <span>{copiedId === item.id ? (isRtl ? 'تم النسخ' : 'Copied') : item.code}</span>
+                        <span dir={copiedId === item.id ? undefined : 'ltr'}>
+                          {copiedId === item.id ? (isRtl ? 'تم النسخ' : 'Copied') : item.code}
+                        </span>
                       </button>
 
                       <button

@@ -92,50 +92,58 @@ function loadImageElement(file: File): Promise<HTMLImageElement> {
 function renderPreparedCanvas(
   img: HTMLImageElement,
   rotationDeg: number,
-  maxDim = 1400,
-  enhanceContrast = false
+  maxDim = 1600,
+  mode: 'normal' | 'threshold' | 'inverted' = 'normal'
 ): HTMLCanvasElement {
   const srcW = img.naturalWidth || img.width;
   const srcH = img.naturalHeight || img.height;
   const scale = Math.min(1, maxDim / Math.max(srcW, srcH));
   const w = Math.max(1, Math.round(srcW * scale));
   const h = Math.max(1, Math.round(srcH * scale));
-  const pad = 40; // generous white quiet-zone border
+  const pad = 44; // generous white quiet-zone border
 
   const rotated = rotationDeg === 90 || rotationDeg === 270;
   const canvas = document.createElement('canvas');
   canvas.width = (rotated ? h : w) + pad * 2;
   canvas.height = (rotated ? w : h) + pad * 2;
 
-  const ctx = canvas.getContext('2d', { willReadFrequently: enhanceContrast });
+  const ctx = canvas.getContext('2d', { willReadFrequently: mode !== 'normal' });
   if (!ctx) return canvas;
 
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = mode === 'inverted' ? '#000000' : '#ffffff';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   ctx.save();
   ctx.translate(canvas.width / 2, canvas.height / 2);
   ctx.rotate((rotationDeg * Math.PI) / 180);
-  ctx.imageSmoothingEnabled = false;
+  // Use high-quality smoothing when downscaling so thin 1D Code-128 bars are never dropped
+  ctx.imageSmoothingEnabled = scale < 1;
+  ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, -w / 2, -h / 2, w, h);
   ctx.restore();
 
-  if (enhanceContrast) {
+  if (mode !== 'normal') {
     const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
     const d = imgData.data;
-    // Convert to grayscale and find dynamic luminance range
     let min = 255;
     let max = 0;
+    let sum = 0;
+    const pixelCount = d.length / 4;
     for (let i = 0; i < d.length; i += 4) {
       const lum = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
       if (lum < min) min = lum;
       if (lum > max) max = lum;
+      sum += lum;
     }
+    const avg = sum / Math.max(1, pixelCount);
     const range = Math.max(1, max - min);
+    // Adaptive threshold handles dim indoor lighting and glared screens
+    const normalizedThreshold = Math.max(90, Math.min(175, ((avg - min) / range) * 255 * 0.94));
     for (let i = 0; i < d.length; i += 4) {
       const lum = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
       const stretched = Math.max(0, Math.min(255, ((lum - min) / range) * 255));
-      const bw = stretched < 140 ? 0 : 255;
+      const isDark = stretched < normalizedThreshold;
+      const bw = mode === 'inverted' ? (isDark ? 255 : 0) : (isDark ? 0 : 255);
       d[i] = bw;
       d[i + 1] = bw;
       d[i + 2] = bw;
@@ -173,6 +181,8 @@ export default function CameraBarcodeScanner({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const html5QrRef = useRef<Html5Qrcode | null>(null);
   const lastScanRef = useRef<{ code: string; time: number }>({ code: '', time: 0 });
+  const isRtlRef = useRef(isRtl);
+  isRtlRef.current = isRtl;
   const onScanRef = useRef(onScan);
   onScanRef.current = onScan;
 
@@ -290,9 +300,13 @@ export default function CameraBarcodeScanner({
           disableFlip: false,
           // Wide dynamic scan box tailored for 1D Code-128 barcodes + quiet zones
           qrbox: (viewfinderWidth: number, viewfinderHeight: number) => {
-            const width = Math.max(180, Math.min(Math.floor(viewfinderWidth * 0.9), 480));
-            const height = Math.max(110, Math.min(Math.floor(viewfinderHeight * 0.52), 230));
+            const width = Math.max(180, Math.min(Math.floor(viewfinderWidth * 0.92), 540));
+            const height = Math.max(120, Math.min(Math.floor(viewfinderHeight * 0.72), 280));
             return { width, height };
+          },
+          videoConstraints: {
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
           },
         };
 
@@ -300,36 +314,58 @@ export default function CameraBarcodeScanner({
           dispatchDecoded(decodedText);
         };
 
-        // Start HD stream so thin Code-128 bars never blur together
+        // Html5Qrcode.start() requires the 1st arg to be a string ID or a 1-key facingMode object;
+        // passing width/height inside the 1st arg causes "should have exactly 1 key" errors.
         if (selectedCameraId) {
-          await instance.start(
-            {
-              deviceId: { exact: selectedCameraId },
-              width: { ideal: 1280 },
-              height: { ideal: 720 },
-            },
-            scannerConfig,
-            handleDecoded,
-            () => {}
-          );
+          try {
+            await instance.start(
+              selectedCameraId,
+              {
+                ...scannerConfig,
+                videoConstraints: {
+                  deviceId: { exact: selectedCameraId },
+                  width: { ideal: 1280 },
+                  height: { ideal: 720 },
+                },
+              },
+              handleDecoded,
+              () => {}
+            );
+          } catch {
+            // Fallback without strict resolution constraints if the camera rejects 720p
+            await instance.start(selectedCameraId, { ...scannerConfig, videoConstraints: undefined }, handleDecoded, () => {});
+          }
         } else {
           try {
             await instance.start(
+              { facingMode: 'environment' },
               {
-                facingMode: { ideal: 'environment' },
-                width: { ideal: 1280 },
-                height: { ideal: 720 },
+                ...scannerConfig,
+                videoConstraints: {
+                  facingMode: { ideal: 'environment' },
+                  width: { ideal: 1280 },
+                  height: { ideal: 720 },
+                },
               },
-              scannerConfig,
               handleDecoded,
               () => {}
             );
           } catch {
             try {
-              await instance.start({ facingMode: 'environment' }, scannerConfig, handleDecoded, () => {});
+              await instance.start(
+                { facingMode: 'environment' },
+                { ...scannerConfig, videoConstraints: undefined },
+                handleDecoded,
+                () => {}
+              );
             } catch {
               // Fallback for laptops/desktops with front webcam only
-              await instance.start({ facingMode: 'user' }, scannerConfig, handleDecoded, () => {});
+              await instance.start(
+                { facingMode: 'user' },
+                { ...scannerConfig, videoConstraints: undefined },
+                handleDecoded,
+                () => {}
+              );
             }
           }
         }
@@ -456,7 +492,7 @@ export default function CameraBarcodeScanner({
       stopScanner();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isActive, selectedCameraId, restartKey, isRtl, isInIframe]);
+  }, [isActive, selectedCameraId, restartKey, isInIframe]);
 
   const handleToggleTorch = async () => {
     const instance = html5QrRef.current;
@@ -495,7 +531,13 @@ export default function CameraBarcodeScanner({
     if (!tempEl) {
       tempEl = document.createElement('div');
       tempEl.id = tempContainerId;
-      tempEl.style.display = 'none';
+      tempEl.style.position = 'fixed';
+      tempEl.style.left = '-9999px';
+      tempEl.style.top = '0';
+      tempEl.style.width = '320px';
+      tempEl.style.height = '240px';
+      tempEl.style.opacity = '0';
+      tempEl.style.pointerEvents = 'none';
       document.body.appendChild(tempEl);
     }
 
@@ -531,17 +573,18 @@ export default function CameraBarcodeScanner({
         decoded = await tryHtml5ScanFile(file);
       }
 
-      // Pass 3: padded, resized & contrast-boosted canvases at 0°, 90°, 270°
+      // Pass 3: padded, high-quality resized, adaptive threshold, inverted & rotated canvases
       if (!decoded) {
-        const attempts: Array<{ rot: number; boost: boolean }> = [
-          { rot: 0, boost: false },
-          { rot: 0, boost: true },
-          { rot: 90, boost: false },
-          { rot: 270, boost: false },
-          { rot: 90, boost: true },
+        const attempts: Array<{ rot: number; mode: 'normal' | 'threshold' | 'inverted' }> = [
+          { rot: 0, mode: 'normal' },
+          { rot: 0, mode: 'threshold' },
+          { rot: 90, mode: 'normal' },
+          { rot: 270, mode: 'normal' },
+          { rot: 90, mode: 'threshold' },
+          { rot: 0, mode: 'inverted' },
         ];
         for (const attempt of attempts) {
-          const canvas = renderPreparedCanvas(img, attempt.rot, 1400, attempt.boost);
+          const canvas = renderPreparedCanvas(img, attempt.rot, 1600, attempt.mode);
           decoded = await tryNativeOnSource(canvas);
           if (!decoded) {
             const preparedFile = await canvasToFile(canvas, 'barcode-prepared.png');
