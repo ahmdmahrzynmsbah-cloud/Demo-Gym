@@ -5,6 +5,7 @@ import { realmDB, CURRENT_DATE_STR } from '../lib/realm';
 import { Plus, Search, HelpCircle, Edit2, Trash2, Printer, Activity, Check, X, Sliders, IdCard, RefreshCw } from 'lucide-react';
 import MemberReport from './MemberReport';
 import BarcodeCardModal, { BarcodeCardItem, memberToCardItem } from './BarcodeCardModal';
+import ScrollableTable from './ScrollableTable';
 import { generateUniqueBarcode, getMemberBarcode } from '../lib/barcode';
 import { motion } from 'motion/react';
 
@@ -396,7 +397,7 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
               placeholder={t.searchPlaceholder}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full h-10 bg-black/30 border border-muted-teal/25 rounded-xl ps-10 pe-4 text-white text-sm focus:outline-none focus:border-primary placeholder-muted-teal/65"
+              className="w-full h-10 bg-black/30 border border-muted-teal/25 rounded-xl ps-11 pe-4 text-white text-sm focus:outline-none focus:border-primary placeholder-muted-teal/65"
             />
           </div>
           
@@ -597,18 +598,18 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
 
       {/* Members Data Table (Desktop md+) */}
       <div className="hidden md:block bg-slate-gray/25 border border-muted-teal/15 rounded-2xl overflow-hidden shadow-xl no-print">
-        <div className="overflow-x-auto">
-          <table className="w-full text-inner-grid text-sm text-light-gray text-left rtl:text-right">
+        <ScrollableTable isRtl={isRtl}>
+          <table className="w-full min-w-[1140px] text-inner-grid text-sm text-light-gray text-left rtl:text-right border-separate border-spacing-0">
             <thead className="text-xs uppercase bg-black/25 text-muted-teal border-b border-muted-teal/15">
               <tr>
-                <th scope="col" className="px-6 py-4">{t.fullName}</th>
-                <th scope="col" className="px-6 py-4">{t.phone}</th>
-                <th scope="col" className="px-6 py-4">{t.gender}</th>
-                <th scope="col" className="px-6 py-4">{t.subType}</th>
-                <th scope="col" className="px-6 py-4">{t.startDate}</th>
-                <th scope="col" className="px-6 py-4">{t.endDate}</th>
-                <th scope="col" className="px-6 py-4 text-center">{t.activeStatus}</th>
-                <th scope="col" className="px-6 py-4 text-center">{t.actions}</th>
+                <th scope="col" className="px-5 py-4 whitespace-nowrap sticky start-0 z-10 bg-[#1A2228] shadow-[inset_-1px_0_0_rgba(138,156,168,0.18)] rtl:shadow-[inset_1px_0_0_rgba(138,156,168,0.18)]">{t.fullName}</th>
+                <th scope="col" className="px-5 py-4 whitespace-nowrap">{t.phone}</th>
+                <th scope="col" className="px-5 py-4 whitespace-nowrap">{t.gender}</th>
+                <th scope="col" className="px-5 py-4 whitespace-nowrap">{t.subType}</th>
+                <th scope="col" className="px-5 py-4 whitespace-nowrap">{t.startDate}</th>
+                <th scope="col" className="px-5 py-4 whitespace-nowrap">{t.endDate}</th>
+                <th scope="col" className="px-5 py-4 whitespace-nowrap text-center">{t.activeStatus}</th>
+                <th scope="col" className="px-5 py-4 whitespace-nowrap text-center">{t.actions}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-muted-teal/10">
@@ -620,12 +621,12 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
                 </tr>
               ) : (
                 filteredMembers.map((member) => (
-                  <tr key={member.id} className="hover:bg-black/10 transition-colors">
-                    <td className="px-6 py-4 font-bold max-w-[200px] truncate">
+                  <tr key={member.id} className="group hover:bg-black/10 transition-colors">
+                    <td className="px-5 py-4 font-bold whitespace-nowrap sticky start-0 z-10 bg-[#2D3740] group-hover:bg-[#35414B] transition-colors shadow-[inset_-1px_0_0_rgba(138,156,168,0.16)] rtl:shadow-[inset_1px_0_0_rgba(138,156,168,0.16)]">
                       <div className="flex flex-col gap-1">
                         <div className="flex items-center gap-2">
                           {member.remainingAmount !== undefined && member.remainingAmount > 0 && (
-                            <span className="relative flex h-2.5 w-2.5 flex-shrink-0" title={isRtl ? 'باقي مديونية لل جيم' : 'Outstanding Debt'}>
+                            <span className="relative flex h-2.5 w-2.5 flex-shrink-0" title={isRtl ? 'باقي مديونية للجيم' : 'Outstanding Debt'}>
                               <span className="animate-ping absolute inline-flex h-[10px] w-[10px] rounded-full bg-red-400 opacity-75"></span>
                               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
                             </span>
@@ -651,25 +652,25 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
                         )}
                       </div>
                     </td>
-                    <td className="px-6 py-4 font-mono font-bold">
-                      <div className="tabular-nums">{member.phone}</div>
-                      <div className="text-[11px] text-muted-teal tabular-nums mt-0.5">
+                    <td className="px-5 py-4 font-mono font-bold whitespace-nowrap">
+                      <div className="tabular-nums" dir="ltr">{member.phone}</div>
+                      <div className="text-[11px] text-muted-teal tabular-nums mt-0.5" dir="ltr">
                         {getMemberBarcode(member)}
                       </div>
                     </td>
-                    <td className="px-6 py-4">
-                      <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase ${member.gender === 'male' ? 'bg-blue-900/30 text-blue-300' : 'bg-pink-900/30 text-pink-300'}`}>
+                    <td className="px-5 py-4 whitespace-nowrap">
+                      <span className={`inline-block px-2.5 py-0.5 rounded text-[11px] font-bold uppercase ${member.gender === 'male' ? 'bg-blue-900/30 text-blue-300' : 'bg-pink-900/30 text-pink-300'}`}>
                         {member.gender === 'male' ? t.male : t.female}
                       </span>
                     </td>
-                    <td className="px-6 py-4">
-                      <div className="text-xs font-semibold text-white">
-                        {member.subscriptionType === 'monthly' ? t.monthly : 
-                         member.subscriptionType === '3-months' ? t['3-months'] : 
-                         member.subscriptionType === '6-months' ? t['6-months'] : t['1-year']}
-                      </div>
-                      <div className="mt-1 flex flex-wrap gap-1">
-                        <span className={`inline-block px-1.5 py-0.5 rounded-[5px] text-[9px] font-black border uppercase ${
+                    <td className="px-5 py-4 whitespace-nowrap">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold text-white">
+                          {member.subscriptionType === 'monthly' ? t.monthly : 
+                           member.subscriptionType === '3-months' ? t['3-months'] : 
+                           member.subscriptionType === '6-months' ? t['6-months'] : t['1-year']}
+                        </span>
+                        <span className={`inline-block px-2 py-0.5 rounded-[5px] text-[10px] font-black border uppercase ${
                           member.subscriptionCategory === 'cardio'
                             ? 'bg-amber-400/15 text-amber-400 border-amber-500/25'
                             : 'bg-emerald-400/15 text-emerald-400 border-emerald-500/25'
@@ -677,42 +678,44 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
                           {member.subscriptionCategory === 'cardio' ? (isRtl ? 'اشتراك كارديو' : 'Cardio') : (isRtl ? 'اشتراك عادي (جيم)' : 'Regular Gym')}
                         </span>
                       </div>
-                      {true && (
-                        <div className="text-[10px] font-mono font-bold mt-1.5 space-y-0.5">
-                          <div className="text-primary">
-                            {isRtl ? 'سعر الاشتراك: ' : 'Price: '}
-                            {member.subscriptionPrice !== undefined ? member.subscriptionPrice : getSubPrice(member.subscriptionType, member.subscriptionCategory || 'regular')} {isRtl ? 'ج.م' : 'EGP'}
-                          </div>
-                          {member.paidAmount !== undefined && (
-                            <div className="text-emerald-400">
-                              {isRtl ? 'المدفوع: ' : 'Paid: '}
-                              {member.paidAmount} {isRtl ? 'ج.م' : 'EGP'}
-                            </div>
-                          )}
-                          {member.remainingAmount !== undefined && member.remainingAmount > 0 && (
-                            <div className="flex items-center gap-2 mt-1 border-t border-red-500/10 pt-1">
-                              <div className="text-red-400 font-black animate-pulse bg-red-950/20 px-1.5 py-0.5 rounded border border-red-500/25 inline-block">
-                                {isRtl ? 'المتبقي لصالحنا (مديونية للجيم): ' : 'Outstanding Gym Debt: '}
-                                {member.remainingAmount} {isRtl ? 'ج.م' : 'EGP'}
-                              </div>
-                              <button
-                                id={`btn-settle-switch-sub-${member.id}`}
-                                onClick={() => handleSettleDebt(member)}
-                                className="relative flex items-center h-4.5 w-9 rounded-full p-0.5 cursor-pointer focus:outline-none bg-black/40 border border-red-500/30 hover:bg-black/80 transition-all shadow"
-                                title={isRtl ? 'سداد المديونية بالكامل' : 'Settle outstanding debt fully'}
-                              >
-                                <div className="bg-red-500 h-3 w-3 rounded-full animate-bounce" />
-                              </button>
-                            </div>
-                          )}
+                      <div className="text-[11px] font-mono font-bold mt-1.5 flex items-center gap-2.5 tabular-nums">
+                        <span className="text-primary">
+                          {isRtl ? 'السعر: ' : 'Price: '}
+                          {member.subscriptionPrice !== undefined ? member.subscriptionPrice : getSubPrice(member.subscriptionType, member.subscriptionCategory || 'regular')} {isRtl ? 'ج.م' : 'EGP'}
+                        </span>
+                        {member.paidAmount !== undefined && (
+                          <span className="text-emerald-400">
+                            {isRtl ? 'المدفوع: ' : 'Paid: '}
+                            {member.paidAmount} {isRtl ? 'ج.م' : 'EGP'}
+                          </span>
+                        )}
+                      </div>
+                      {member.remainingAmount !== undefined && member.remainingAmount > 0 && (
+                        <div className="flex items-center gap-2 mt-1.5 pt-1 border-t border-red-500/15">
+                          <span className="text-[10px] text-red-400 font-black animate-pulse bg-red-950/20 px-1.5 py-0.5 rounded border border-red-500/25">
+                            {isRtl ? 'المتبقي: ' : 'Debt: '}
+                            {member.remainingAmount} {isRtl ? 'ج.م' : 'EGP'}
+                          </span>
+                          <button
+                            id={`btn-settle-switch-sub-${member.id}`}
+                            onClick={() => handleSettleDebt(member)}
+                            className="relative flex items-center h-4.5 w-9 rounded-full p-0.5 cursor-pointer focus:outline-none bg-black/40 border border-red-500/30 hover:bg-black/80 transition-all shadow"
+                            title={isRtl ? 'سداد المديونية بالكامل' : 'Settle outstanding debt fully'}
+                          >
+                            <div className="bg-red-500 h-3 w-3 rounded-full animate-bounce" />
+                          </button>
                         </div>
                       )}
                     </td>
-                    <td className="px-6 py-4 font-mono text-xs">{member.startDate}</td>
-                    <td className="px-6 py-4 font-mono text-xs">{member.endDate}</td>
+                    <td className="px-5 py-4 font-mono text-xs whitespace-nowrap tabular-nums">
+                      <span dir="ltr" className="inline-block">{member.startDate}</span>
+                    </td>
+                    <td className="px-5 py-4 font-mono text-xs whitespace-nowrap tabular-nums">
+                      <span dir="ltr" className="inline-block">{member.endDate}</span>
+                    </td>
                     
                     {/* Active Status Animated switch button using motion */}
-                    <td className="px-6 py-4 text-center">
+                    <td className="px-5 py-4 text-center whitespace-nowrap">
                       <div className="flex justify-center">
                         <button
                           id={`toggle-active-${member.id}`}
@@ -730,7 +733,7 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
                     </td>
 
                     {/* Actions Panel */}
-                    <td className="px-6 py-4">
+                    <td className="px-5 py-4 whitespace-nowrap">
                       <div className="flex items-center justify-center gap-2">
                         <button
                           id={`btn-card-mem-${member.id}`}
@@ -773,7 +776,7 @@ export default function MembersView({ role, lang, members, onRefresh }: MembersV
               )}
             </tbody>
           </table>
-        </div>
+        </ScrollableTable>
       </div>
 
       {/* Member Report Dialog overlay */}

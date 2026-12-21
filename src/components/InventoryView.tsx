@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Product, Sale } from '../types';
 import { translations } from '../lib/translations';
 import { realmDB } from '../lib/realm';
+import ScrollableTable from './ScrollableTable';
 import { Plus, ShoppingCart, ShoppingBag, Trash2, Edit2, Tag, ShieldCheck, Lock, CreditCard, ChevronRight, X, Check } from 'lucide-react';
 
 interface InventoryViewProps {
@@ -387,16 +388,17 @@ export default function InventoryView({ role, lang, products, onRefresh }: Inven
               )}
             </div>
             
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-sm text-light-gray text-left rtl:text-right">
+            <div className="hidden md:block">
+              <ScrollableTable isRtl={isRtl}>
+              <table className="w-full min-w-[780px] text-sm text-light-gray text-left rtl:text-right border-separate border-spacing-0">
                 <thead className="text-xs uppercase bg-black/25 text-muted-teal border-b border-muted-teal/15">
                   <tr>
-                    <th scope="col" className="px-6 py-4">{isRtl ? 'اسم الصنف' : 'Product name'}</th>
-                    <th scope="col" className="px-6 py-4">{t.category}</th>
-                    <th scope="col" className="px-6 py-4 text-center">{t.stockCount}</th>
-                    {isAdmin && <th scope="col" className="px-6 py-4 text-center text-amber-200">{t.costPrice}</th>}
-                    <th scope="col" className="px-6 py-4 text-center">{t.retailPrice}</th>
-                    <th scope="col" className="px-6 py-4 text-center">{lang === 'ar' ? 'البيع مكملات' : 'POS Add'}</th>
+                    <th scope="col" className="px-5 py-4 whitespace-nowrap">{isRtl ? 'اسم الصنف' : 'Product name'}</th>
+                    <th scope="col" className="px-5 py-4 whitespace-nowrap">{t.category}</th>
+                    <th scope="col" className="px-5 py-4 whitespace-nowrap text-center">{t.stockCount}</th>
+                    {isAdmin && <th scope="col" className="px-5 py-4 whitespace-nowrap text-center text-amber-200">{t.costPrice}</th>}
+                    <th scope="col" className="px-5 py-4 whitespace-nowrap text-center">{t.retailPrice}</th>
+                    <th scope="col" className="px-5 py-4 whitespace-nowrap text-center">{lang === 'ar' ? 'البيع مكملات' : 'POS Add'}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-muted-teal/10">
@@ -497,6 +499,7 @@ export default function InventoryView({ role, lang, products, onRefresh }: Inven
                   )}
                 </tbody>
               </table>
+              </ScrollableTable>
             </div>
           </div>
         </div>

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Trainer, AttendanceRecord, ShiftSchedule } from '../types';
 import { realmDB } from '../lib/realm';
 import GymLogo from './GymLogo';
+import ScrollableTable from './ScrollableTable';
 import { 
   UserPlus, 
   Trash2, 
@@ -352,17 +353,17 @@ export default function TrainersView({ role, lang, trainers, attendance, schedul
 
       {/* Trainer Data Roster (Desktop md+) */}
       <div className="hidden md:block bg-slate-gray/25 border border-muted-teal/15 rounded-2xl overflow-hidden shadow-xl">
-        <div className="overflow-x-auto">
-          <table className="w-full text-inner-grid text-sm text-light-gray text-left rtl:text-right">
+        <ScrollableTable isRtl={isRtl}>
+          <table className="w-full min-w-[980px] text-inner-grid text-sm text-light-gray text-left rtl:text-right border-separate border-spacing-0">
             <thead className="text-xs uppercase bg-black/25 text-muted-teal border-b border-muted-teal/15">
               <tr>
-                <th scope="col" className="px-6 py-4">{isRtl ? 'اسم المدرب' : 'Coach Name'}</th>
-                <th scope="col" className="px-6 py-4">{isRtl ? 'القسم' : 'Division'}</th>
-                <th scope="col" className="px-6 py-4">{isRtl ? 'ساعات دوام الوردية' : 'Shift Timing / Slates'}</th>
-                {isAdmin && <th scope="col" className="px-6 py-4">{isRtl ? 'المرتب الشهري' : 'Monthly Salary'}</th>}
-                {isAdmin && <th scope="col" className="px-6 py-4 text-center">{isRtl ? 'حالة صرف الراتب' : 'Salary Dispatched'}</th>}
-                <th scope="col" className="px-6 py-4 text-center">{isRtl ? 'أيام الحضور' : 'Days Attended'}</th>
-                <th scope="col" className="px-6 py-4 text-center">{isRtl ? 'الخيارات والتقارير' : 'Actions & Reports'}</th>
+                <th scope="col" className="px-5 py-4 whitespace-nowrap">{isRtl ? 'اسم المدرب' : 'Coach Name'}</th>
+                <th scope="col" className="px-5 py-4 whitespace-nowrap">{isRtl ? 'القسم' : 'Division'}</th>
+                <th scope="col" className="px-5 py-4 whitespace-nowrap">{isRtl ? 'ساعات دوام الوردية' : 'Shift Timing / Slates'}</th>
+                {isAdmin && <th scope="col" className="px-5 py-4 whitespace-nowrap">{isRtl ? 'المرتب الشهري' : 'Monthly Salary'}</th>}
+                {isAdmin && <th scope="col" className="px-5 py-4 whitespace-nowrap text-center">{isRtl ? 'حالة صرف الراتب' : 'Salary Dispatched'}</th>}
+                <th scope="col" className="px-5 py-4 whitespace-nowrap text-center">{isRtl ? 'أيام الحضور' : 'Days Attended'}</th>
+                <th scope="col" className="px-5 py-4 whitespace-nowrap text-center">{isRtl ? 'الخيارات والتقارير' : 'Actions & Reports'}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-muted-teal/10">
@@ -476,7 +477,7 @@ export default function TrainersView({ role, lang, trainers, attendance, schedul
               )}
             </tbody>
           </table>
-        </div>
+        </ScrollableTable>
       </div>
 
       {/* Add / Edit Trainer Dialogue Overlay */}

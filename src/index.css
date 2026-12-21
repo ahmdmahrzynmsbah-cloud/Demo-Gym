@@ -97,18 +97,20 @@ body {
   color: #F1F5F9 !important;
 }
 
-/* Make sure all form controls look clean and readable with Cairo font */
-input, select, textarea {
-  font-family: "Cairo", "Tajawal", "Inter", sans-serif !important;
-  font-weight: 600;
-  background-color: #192026;
-  border: 1px solid rgba(138, 156, 168, 0.3);
-  color: #FFFFFF;
-  border-radius: 0.75rem;
-  padding: 0.55rem 0.85rem;
-  font-size: 0.875rem;
-  line-height: 1.4;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+@layer base {
+  /* Make sure all form controls look clean and readable with Cairo font without overriding Tailwind padding utilities */
+  input, select, textarea {
+    font-family: "Cairo", "Tajawal", "Inter", sans-serif !important;
+    font-weight: 600;
+    background-color: #192026;
+    border: 1px solid rgba(138, 156, 168, 0.3);
+    color: #FFFFFF;
+    border-radius: 0.75rem;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
 }
 
 /* Keep Cairo font inside inputs/selects/textareas even if styled with .font-mono */
@@ -232,6 +234,27 @@ svg text {
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
+  background: #C4D600;
+}
+
+/* Prominent smooth horizontal scrollbar for wide data tables */
+.table-scroll-x {
+  scrollbar-width: thin;
+  scrollbar-color: #495866 #1A2228;
+  -webkit-overflow-scrolling: touch;
+}
+.table-scroll-x::-webkit-scrollbar {
+  height: 9px;
+}
+.table-scroll-x::-webkit-scrollbar-track {
+  background: #1A2228;
+}
+.table-scroll-x::-webkit-scrollbar-thumb {
+  background: #495866;
+  border-radius: 9999px;
+  border: 2px solid #1A2228;
+}
+.table-scroll-x::-webkit-scrollbar-thumb:hover {
   background: #C4D600;
 }
 
